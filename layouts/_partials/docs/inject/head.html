@@ -1,5 +1,9 @@
+<meta name="theme-color" content="#090d16">
+{{- /* Load MathJax on demand only for pages containing math delimiters or frontmatter math: true */ -}}
+{{- $hasMath := or (.Params.math) (gt (len (findRE `(\$\$|\\\[|\\\(|\$[^\s$])` .RawContent)) 0) -}}
+{{- if $hasMath -}}
 <script>
-  MathJax = {
+  window.MathJax = {
     tex: {
       inlineMath: [['$', '$'], ['\\(', '\\)']],
       displayMath: [['$$', '$$'], ['\\[', '\\]']],
@@ -7,10 +11,9 @@
       processEnvironments: true
     },
     options: {
-      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
     }
   };
 </script>
-<script type="text/javascript" id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
-</script>
+<script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+{{- end -}}

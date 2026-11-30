@@ -1,6 +1,6 @@
 ---
 title: XSS(Stored)
-data: 2026-07-02
+date: 2026-07-02
 draft: false
 weight: 13
 ---

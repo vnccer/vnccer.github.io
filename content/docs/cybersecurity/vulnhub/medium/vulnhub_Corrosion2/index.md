@@ -43,7 +43,7 @@ weight: 1
 登录进入`/manager`后发现可以上传 WAR 文件
 
 # 二、反弹shell
-类似的手法见[点击跳转Thales-apache-war反弹shell](/docs/cybersecurity/vulnhub/medium/vulnhub_Corrosion2/index.md#apache-war-revshell)
+类似的手法见[点击跳转Thales-apache-war反弹shell](/docs/cybersecurity/vulnhub/medium/vulnhub_Thales/index.md#apache-war-revshell)
 
 全部反弹shell见[点击跳转反弹shell](/docs/cybersecurity/kali_linux基操/index.md#revshell)
 

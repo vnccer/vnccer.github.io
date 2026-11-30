@@ -1,60 +1,50 @@
-# Sample workflow for building and deploying a Hugo site to GitHub Pages
+# Build and deploy Hugo site to GitHub Pages
 name: Deploy Hugo site to Pages
 
 on:
-  # Runs on pushes targeting the default branch
   push:
     branches: ["main"]
-
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# 设置全局环境变量，强制所有 Actions 使用 Node.js 24 以消除警告
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  HUGO_VERSION: "0.170.1"
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
-# Default to bash
 defaults:
   run:
     shell: bash
 
 jobs:
-  # Build job
   build:
     runs-on: ubuntu-latest
     steps:
-      # 【重要修复】第 1 步：必须先拉取代码和子模块！
       - name: Checkout
         uses: actions/checkout@v4
         with:
           submodules: recursive
           fetch-depth: 0
 
-      # 【优化修复】第 2 步：使用官方推荐的高效 Action 安装 Hugo (自动包含 Dart Sass 扩展版)
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: '0.157.0' # 保持你原本指定的版本
-          extended: true          # 开启扩展版，完美支持 Dart Sass 和主题样式
+          hugo-version: ${{ env.HUGO_VERSION }}
+          extended: true
+
+      - name: Install Dart Sass
+        run: sudo snap install dart-sass
 
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v5
-
-      - name: Install Node.js dependencies
-        run: "[[ -f package-lock.json || -f npm-shrinkwrap.json ]] && npm ci || true"
 
       - name: Build with Hugo
         env:
@@ -62,7 +52,9 @@ jobs:
           HUGO_ENVIRONMENT: production
         run: |
           hugo \
+            --gc \
             --minify \
+            --cleanDestinationDir \
             --baseURL "${{ steps.pages.outputs.base_url }}/"
 
       - name: Upload artifact
@@ -70,7 +62,6 @@ jobs:
         with:
           path: ./public
 
-  # Deployment job
   deploy:
     environment:
       name: github-pages

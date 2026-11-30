@@ -458,8 +458,12 @@ AI:
     url: "https://github.com/dsh-market/dsh-market"
     img: "/nav/deepseek.ico"
 
+  - name: "StepFun阶跃星辰"
+    desc: ""
+    url: "https://platform.stepfun.com/"
+    img: "/nav/stepfun.png"
 
-  - name: "智谱BigModel"
+  - name: "智谱BigModel_GLM"
     desc: ""
     url: "https://bigmodel.cn/"
     img: "/nav/bigmodel.png"
@@ -527,7 +531,7 @@ AI:
   - name: "Skills.Rest"
     desc: "小心skills prompt注入攻击"
     url: "https://skills.rest/"
-    img: "/nav/skillsrest.ico"
+    img: "/nav/skillsrest.png"
 
 机场:
   - name: "ikuuu"

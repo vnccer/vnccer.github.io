@@ -1,0 +1,18 @@
+- id: Search
+  translation: 搜索文档... (按 / 聚焦)
+
+- id: Edit this page
+  translation: 编辑本页
+
+- id: Last modified by
+  translation: 最后更新
+
+- id: Table of Contents
+  translation: 目录
+
+- id: bookSearchConfig
+  translation: |
+    {
+      threshold: 0.3,
+      minMatchCharLength: 1
+    }

@@ -1,6 +1,6 @@
 ---
 title: Open HTTP Redirect
-data: 2026-04-14
+date: 2026-04-14
 draft: false
 weight: 4
 ---

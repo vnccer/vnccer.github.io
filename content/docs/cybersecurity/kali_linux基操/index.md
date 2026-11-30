@@ -1,6 +1,6 @@
 ---
 title: "kali_linux基操"
-data: 2026-03-18
+date: 2026-03-18
 draft: false
 weight: 1
 ---

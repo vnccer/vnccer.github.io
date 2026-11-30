@@ -3,35 +3,12 @@ title: "网安"
 weight: 2
 bookCollapseSection: true
 bookFlatSection: false
+bookToc: false
 ---
 
 # 🛡️ 网安
 
-> 打靶放松一下吧
-
-## 🚀 目前
-正在重点攻克：
-- [ ] DVWA 平台全流程通关
-- [ ] Vulnhub 靶机每周一台打卡
-
-## 📚 目录结构说明
-
-{{% columns  %}}
-- ### `/vulnerabilities`
-  从源码角度或许更好理解
-
-- ### `/vulnhub`
-  很棒的靶场
-
-- ### `/DVWA`
-  基础Web漏洞
-
-- ### `/CTF`
-  byd难死我了
-  {{% /columns %}}
----
-
-{{< hint info >}}
-💡Tip: 没想好写什么
-{{< /hint >}}
-
+- **[DVWA](./DVWA/)** — 基础 Web 漏洞源码审计与各难度通关记录
+- **[VULNHUB](./vulnhub/)** — 综合渗透靶机 Writeup（按 easy / medium / hard 分类）
+- **[Kali Linux 基操](./kali_linux基操/)** — 渗透测试高频命令、反弹 Shell 与提权速查
+- **[xnwlaqbc 靶机记录](./xnwlaqbc靶机记录/)** — 靶机部署、攻击流程与流量测试记录

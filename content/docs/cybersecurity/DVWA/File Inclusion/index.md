@@ -1,6 +1,6 @@
 ---
 title: File Inclusion
-data: 2026-04-22
+date: 2026-04-22
 draft: false
 weight: 9
 ---

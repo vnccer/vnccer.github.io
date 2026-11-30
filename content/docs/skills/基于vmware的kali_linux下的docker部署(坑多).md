@@ -1,12 +1,12 @@
 ---
 title: "基于vmware的kali_linux下的docker部署(坑多)"
-data: 2026-03-18
+date: 2026-03-18
 draft: false
 weight: 1
 ---
 
 # 一、让docker走clash代理（可选）
-见[linux_clash部署](/docs/skills/linux_clash部署/)
+配置好本地 Clash 代理后，为 Docker daemon 设置对应代理端口即可。
 
 # 二、阿里云镜像加速（可选）
 ```BASH

@@ -1,0 +1,16 @@
+# Hugo build outputs & cache
+/public/
+/resources/
+.hugo_build.lock
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+
+# Node / temporary files
+node_modules/
+npm-debug.log*

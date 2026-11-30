@@ -1,22 +1,17 @@
 ---
 title: "NO DUSTⅡ"
+description: "NO DUSTⅡ — vnccer 的个人知识库"
 layout: "landing"
 ---
 
-
-<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 75vh; text-align: center;">
-  <img src="flamez.png" style="width: 260px; height: 195px; border-radius: 10px; margin-bottom: -100px;" />
-  <div class="book-hero" style="margin-top: 0px;">
-  
-  <h1 style="font-weight: 800; font-size: 3rem; margin-top: 0; margin-bottom: 0.5rem; text-transform: uppercase; font-family: inherit;">
-      NO DUSTⅡ
-    </h1>
-
-  [{{< badge style="info" title="Github" value="vnccer" >}}](https://github.com/vnccer/)
-  
-  {{< button href="/docs" >}}Start{{< /button >}}
-  {{< button href="https://www.bilibili.com/video/BV1j4411W7F7/" >}}Cheat{{< /button >}}
+<div class="home-hero">
+  <img class="home-hero__avatar" src="/flamez.png" alt="NO DUSTⅡ" />
+  <h1 class="home-hero__title">NO DUSTⅡ</h1>
+  <div class="home-hero__badge">
+    <a href="https://github.com/vnccer/" target="_blank" rel="noopener noreferrer">{{< badge style="info" title="Github" value="vnccer" >}}</a>
+  </div>
+  <div class="home-hero__actions">
+    {{< button href="/docs/" >}}Start{{< /button >}}
+    {{< button href="https://www.bilibili.com/video/BV1j4411W7F7/" >}}Cheat{{< /button >}}
   </div>
 </div>
-
----

@@ -1,16 +1,33 @@
-{{ $category := .Get "category" }}
-{{ $items := index .Site.Data.nav $category }}
+{{- $category := .Get "category" -}}
+{{- $items := index hugo.Data.nav $category -}}
 
+{{- if $items -}}
 <div class="nav-grid">
-  {{ range $items }}
+  {{- range $items -}}
+  {{- $img := .img | default "" -}}
+  {{- $imgClean := strings.TrimPrefix "/" $img -}}
+  {{- $hasIcon := and (ne $imgClean "") (fileExists (printf "static/%s" $imgClean)) -}}
+  {{- $parsedURL := urls.Parse .url -}}
+  {{- $desc := .desc | default $parsedURL.Host -}}
+  {{- $monogram := upper (substr .name 0 2) -}}
   <a href="{{ .url }}" target="_blank" rel="noopener noreferrer" class="nav-card">
-    <div class="nav-icon">
-      <img src="{{ .img | relURL }}" alt="{{ .name }}" loading="lazy" />
+    <div class="nav-icon{{ if not $hasIcon }} nav-icon--fallback{{ end }}">
+      {{- if $hasIcon -}}
+        <img src="{{ $img | relURL }}" alt="{{ .name }}" loading="lazy" />
+      {{- else -}}
+        <span class="nav-icon-text" aria-hidden="true">{{ $monogram }}</span>
+      {{- end -}}
     </div>
     <div class="nav-info">
-      <div class="nav-title">{{ .name }}</div>
-      <div class="nav-desc">{{ .desc }}</div>
+      <div class="nav-title">
+        <span>{{ .name }}</span>
+        <span class="nav-ext" aria-hidden="true">↗</span>
+      </div>
+      <div class="nav-desc{{ if not .desc }} nav-desc--host{{ end }}">{{ $desc }}</div>
     </div>
   </a>
-  {{ end }}
+  {{- end -}}
 </div>
+{{- else -}}
+<p class="nav-empty"><code>[nav]</code> 未找到分类 <code>{{ $category }}</code> 的导航配置。</p>
+{{- end -}}

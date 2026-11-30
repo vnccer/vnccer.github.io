@@ -1,1 +1,0 @@
-"""SRC pipeline core package."""

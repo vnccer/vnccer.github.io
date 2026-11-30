@@ -1,6 +1,6 @@
 ---
 title: "SwitchyOmega_mv3操作记录"
-data: 2026-03-07
+date: 2026-03-07
 draft: false
 weight: 1
 ---

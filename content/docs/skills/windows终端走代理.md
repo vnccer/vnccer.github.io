@@ -1,6 +1,6 @@
 ---
 title: "windows终端/git 走代理"
-data: 2026-05-07
+date: 2026-05-07
 draft: false
 weight: 1
 ---
