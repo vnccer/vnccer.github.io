@@ -1,0 +1,6 @@
+{{- .Page.Store.Set "hasMath" true -}}
+{{- if eq .Type "block" -}}
+<span class="book-math-block">\[{{ .Inner | htmlEscape | safeHTML }}\]</span>
+{{- else -}}
+<span class="book-math-inline">\({{ .Inner | htmlEscape | safeHTML }}\)</span>
+{{- end -}}

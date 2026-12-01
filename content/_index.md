@@ -5,8 +5,8 @@ layout: "landing"
 ---
 
 <div class="home-hero">
-  <img class="home-hero__avatar" src="/flamez.png" alt="NO DUSTⅡ" />
-  <h1 class="home-hero__title">NO DUSTⅡ</h1>
+  <img class="home-hero__avatar" src="/flamez.png" alt="NO DUSTⅡ" width="260" height="195" fetchpriority="high" decoding="async" />
+  <h1 class="home-hero__title" data-text="NO DUSTⅡ">NO DUSTⅡ</h1>
   <div class="home-hero__badge">
     <a href="https://github.com/vnccer/" target="_blank" rel="noopener noreferrer">{{< badge style="info" title="Github" value="vnccer" >}}</a>
   </div>

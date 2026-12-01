@@ -19,13 +19,25 @@
 
   --px-surface: #ffffff;
   --px-surface-hover: #eef6ff;
-  --px-border: #94a3b8;
-  --px-shadow: #cbd5e1;
+  --px-border: #64748b;
+  --px-shadow: #94a3b8;
   --px-shadow-accent: #7dd3fc;
+  --px-bevel-light: rgba(255, 255, 255, 0.92);
+  --px-bevel-dark: rgba(15, 23, 42, 0.14);
   --px-green: #059669;
   --px-code-bg: #e8eef7;
-  --px-grid: rgba(15, 23, 42, 0.05);
+  --px-grid: rgba(15, 23, 42, 0.055);
+  --px-grid-dot: rgba(2, 132, 199, 0.18);
+  --px-scanline: rgba(15, 23, 42, 0.02);
   --px-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, "Liberation Mono", Menlo, monospace;
+
+  --eldritch-abyss: rgba(18, 4, 7, 0.2);
+  --eldritch-blood: #b91c1c;
+  --eldritch-amber: #d97706;
+  --eldritch-bone: #fde8e8;
+  --eldritch-sigil: rgba(185, 28, 28, 0.24);
+  --eldritch-sigil-alt: rgba(217, 119, 6, 0.2);
+  --eldritch-scan: rgba(220, 38, 38, 0.12);
 
   @include accent("default", #64748b);
   @include accent("note", #0284c7);
@@ -52,14 +64,26 @@
   --gray-500: #8293ab;
 
   --px-surface: #111827;
-  --px-surface-hover: #162035;
-  --px-border: #2a3b56;
+  --px-surface-hover: #17233a;
+  --px-border: #334a6b;
   --px-shadow: #04060b;
   --px-shadow-accent: #00586b;
+  --px-bevel-light: rgba(255, 255, 255, 0.13);
+  --px-bevel-dark: rgba(0, 0, 0, 0.48);
   --px-green: #39ff88;
   --px-code-bg: #131d30;
-  --px-grid: rgba(0, 229, 255, 0.04);
+  --px-grid: rgba(0, 229, 255, 0.045);
+  --px-grid-dot: rgba(0, 229, 255, 0.18);
+  --px-scanline: rgba(0, 0, 0, 0.16);
   --px-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, "Liberation Mono", Menlo, monospace;
+
+  --eldritch-abyss: rgba(4, 1, 2, 0.84);
+  --eldritch-blood: #ff2a3c;
+  --eldritch-amber: #ff9e2c;
+  --eldritch-bone: #ffe4e6;
+  --eldritch-sigil: rgba(220, 38, 38, 0.24);
+  --eldritch-sigil-alt: rgba(245, 158, 11, 0.16);
+  --eldritch-scan: rgba(220, 38, 38, 0.14);
 
   @include accent("default", #6e7f99);
   @include accent("note", #00e5ff);
@@ -79,38 +103,59 @@
   }
 }
 
-/* Reusable 8-bit tactile pixel box */
-@mixin px-box($offset: 4px, $interactive: true) {
+/* Reusable 8-bit notched-corner + 16-bit beveled pixel frame */
+@mixin px-box($offset: 4px, $interactive: true, $border-color: var(--px-border)) {
   background: var(--px-surface);
-  border: 2px solid var(--px-border);
+  border: none;
   border-radius: 0;
-  box-shadow: $offset $offset 0 var(--px-shadow);
+  box-shadow:
+    0 -2px 0 0 $border-color,
+    0 2px 0 0 $border-color,
+    -2px 0 0 0 $border-color,
+    2px 0 0 0 $border-color,
+    inset 2px 2px 0 0 var(--px-bevel-light),
+    inset -2px -2px 0 0 var(--px-bevel-dark),
+    $offset $offset 0 0 var(--px-shadow);
 
   @if $interactive {
-    transition: transform 80ms steps(2), border-color 90ms ease, box-shadow 80ms steps(2), background-color 90ms ease;
+    transition: transform 90ms steps(2), box-shadow 90ms steps(2), background-color 110ms ease, color 110ms ease;
 
     &:hover {
       background: var(--px-surface-hover);
-      border-color: var(--color-link);
       transform: translate(-2px, -2px);
-      box-shadow: ($offset + 2px) ($offset + 2px) 0 var(--px-shadow-accent);
+      box-shadow:
+        0 -2px 0 0 var(--color-link),
+        0 2px 0 0 var(--color-link),
+        -2px 0 0 0 var(--color-link),
+        2px 0 0 0 var(--color-link),
+        inset 2px 2px 0 0 var(--px-bevel-light),
+        inset -2px -2px 0 0 var(--px-bevel-dark),
+        ($offset + 2px) ($offset + 2px) 0 0 var(--px-shadow-accent);
     }
 
     &:active {
       transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--px-shadow);
+      box-shadow:
+        0 -2px 0 0 var(--color-link),
+        0 2px 0 0 var(--color-link),
+        -2px 0 0 0 var(--color-link),
+        2px 0 0 0 var(--color-link),
+        inset 2px 2px 0 0 var(--px-bevel-dark),
+        inset -2px -2px 0 0 var(--px-bevel-light),
+        1px 1px 0 0 var(--px-shadow);
     }
   }
 }
 
-/* 2. Global Pixel Canvas, Typography & Square Scrollbar */
+/* 2. Global Pixel Canvas, CRT Scanline Weave, Typography & Chunky Pixel Scrollbar */
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   background-image:
+    radial-gradient(var(--px-grid-dot) 1.2px, transparent 1.2px),
     linear-gradient(var(--px-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--px-grid) 1px, transparent 1px);
-  background-size: 20px 20px;
-  text-rendering: optimizeLegibility;
+    linear-gradient(90deg, var(--px-grid) 1px, transparent 1px),
+    repeating-linear-gradient(0deg, transparent 0 3px, var(--px-scanline) 3px 4px);
+  background-size: 24px 24px, 24px 24px, 24px 24px, 100% 4px;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -129,18 +174,22 @@ kbd,
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
   background: var(--body-background);
+  border-left: 2px solid var(--px-surface);
 }
 
 ::-webkit-scrollbar-thumb {
   background: var(--px-border);
   border: 2px solid var(--body-background);
   border-radius: 0;
+  box-shadow:
+    inset 2px 2px 0 0 var(--px-bevel-light),
+    inset -2px -2px 0 0 var(--px-bevel-dark);
 
   &:hover {
     background: var(--color-link);
@@ -150,52 +199,149 @@ kbd,
 /* 3. Sidebar, Brand, Search & TOC */
 .book-brand {
   a {
-    gap: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    gap: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-shadow: 2px 2px 0 var(--px-shadow);
   }
 
   img {
     border-radius: 0;
-    border: 2px solid var(--px-border);
-    box-shadow: 3px 3px 0 var(--px-shadow);
+    border: none;
+    box-shadow:
+      0 -2px 0 0 var(--px-border),
+      0 2px 0 0 var(--px-border),
+      -2px 0 0 0 var(--px-border),
+      2px 0 0 0 var(--px-border),
+      3px 3px 0 0 var(--px-shadow);
     image-rendering: pixelated;
-    transition: border-color 90ms ease, box-shadow 80ms steps(2);
+    transition: box-shadow 90ms steps(2), transform 90ms steps(2);
   }
 
   a:hover img {
-    border-color: var(--color-link);
-    box-shadow: 3px 3px 0 var(--px-shadow-accent);
+    transform: translate(-1px, -1px);
+    box-shadow:
+      0 -2px 0 0 var(--color-link),
+      0 2px 0 0 var(--color-link),
+      -2px 0 0 0 var(--color-link),
+      2px 0 0 0 var(--color-link),
+      4px 4px 0 0 var(--px-shadow-accent);
   }
 }
 
 .book-search input {
   background: var(--px-surface);
-  border: 2px solid var(--px-border);
+  border: none;
   border-radius: 0;
-  box-shadow: 3px 3px 0 var(--px-shadow);
+  box-shadow:
+    0 -2px 0 0 var(--px-border),
+    0 2px 0 0 var(--px-border),
+    -2px 0 0 0 var(--px-border),
+    2px 0 0 0 var(--px-border),
+    inset 2px 2px 0 0 var(--px-bevel-dark),
+    inset -2px -2px 0 0 var(--px-bevel-light),
+    3px 3px 0 0 var(--px-shadow);
   font-size: 0.84rem;
-  transition: border-color 90ms ease, box-shadow 80ms steps(2);
+  transition: box-shadow 90ms steps(2), background-color 100ms ease;
 
   &:focus {
     outline: none;
-    border-color: var(--color-link);
-    box-shadow: 3px 3px 0 var(--px-shadow-accent);
+    background: var(--px-surface-hover);
+    box-shadow:
+      0 -2px 0 0 var(--color-link),
+      0 2px 0 0 var(--color-link),
+      -2px 0 0 0 var(--color-link),
+      2px 0 0 0 var(--color-link),
+      inset 2px 2px 0 0 var(--px-bevel-dark),
+      inset -2px -2px 0 0 var(--px-bevel-light),
+      4px 4px 0 0 var(--px-shadow-accent);
+  }
+}
+
+@media (min-width: 56rem) {
+  .book-menu .book-menu-content {
+    border-right: 2px dashed var(--px-border);
   }
 }
 
 .book-menu {
-  a.active {
-    color: var(--color-link);
-    font-weight: 700;
-    border-left: 3px solid var(--px-green);
-    padding-left: 0.45rem;
+  nav > ul {
+    a {
+      position: relative;
+      padding-left: 0;
+      transition:
+        color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        padding-left 220ms cubic-bezier(0.22, 1, 0.36, 1);
+
+      &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.38em;
+        bottom: 0.38em;
+        width: 3px;
+        background: var(--px-green);
+        opacity: 0;
+        transform: scaleY(0.2);
+        transform-origin: center;
+        transition:
+          opacity 180ms ease,
+          transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      &:hover,
+      &[href]:hover,
+      &[role="button"]:hover,
+      &.active {
+        opacity: 1;
+        color: var(--color-link);
+        padding-left: 0.55rem;
+
+        &::before {
+          opacity: 1;
+          transform: scaleY(1);
+        }
+      }
+
+      &.active {
+        font-weight: 700;
+      }
+    }
+
+    label {
+      cursor: pointer;
+
+      > a {
+        flex: 1;
+      }
+
+      > img:last-child {
+        transition:
+          transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 180ms ease;
+      }
+
+      &:hover > a {
+        opacity: 1;
+        color: var(--color-link);
+        padding-left: 0.55rem;
+
+        &::before {
+          opacity: 1;
+          transform: scaleY(1);
+        }
+      }
+    }
   }
 }
 
 .book-toc nav {
-  border-left: 2px dashed var(--px-border);
-  padding-left: 0.75rem;
+  border-left: none;
+  background-image: repeating-linear-gradient(180deg, var(--px-border) 0 6px, transparent 6px 12px);
+  background-size: 3px 100%;
+  background-repeat: no-repeat;
+  background-position: left top;
+  padding-left: 0.85rem;
   font-size: 0.8rem;
 }
 
@@ -203,58 +349,143 @@ kbd,
 .markdown {
   h1, h2, h3 {
     font-family: var(--px-mono);
-    letter-spacing: 0.01em;
+    letter-spacing: 0.03em;
+  }
+
+  h1 {
+    font-weight: 800;
+    text-shadow:
+      2px 2px 0 var(--px-shadow-accent),
+      4px 4px 0 var(--px-shadow);
   }
 
   h2 {
-    border-bottom: 2px dashed var(--px-border);
-    padding-bottom: 0.3rem;
+    position: relative;
+    border-bottom: none;
+    padding-bottom: 0.5rem;
+    background-image: repeating-linear-gradient(90deg, var(--px-border) 0 8px, transparent 8px 14px);
+    background-size: 100% 3px;
+    background-repeat: no-repeat;
+    background-position: left bottom;
+  }
+
+  ul > li:not(:has(> input[type="checkbox"])) {
+    list-style: none;
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: -1.1rem;
+      top: 0.62em;
+      width: 6px;
+      height: 6px;
+      background: var(--color-link);
+      box-shadow: 2px 2px 0 var(--px-shadow);
+    }
+  }
+
+  ul ul > li:not(:has(> input[type="checkbox"]))::before {
+    width: 5px;
+    height: 5px;
+    background: var(--px-green);
   }
 
   code {
     background: var(--px-code-bg);
-    border: 1px solid var(--px-border);
+    border: none;
     border-radius: 0;
-    padding: 0.1em 0.35em;
+    box-shadow:
+      0 -1px 0 0 var(--px-border),
+      0 1px 0 0 var(--px-border),
+      -1px 0 0 0 var(--px-border),
+      1px 0 0 0 var(--px-border),
+      2px 2px 0 0 var(--px-shadow);
+    padding: 0.1em 0.4em;
+    margin: 0 0.1em;
     font-size: 0.88em;
     color: var(--px-green);
   }
 
   pre {
+    position: relative;
     background: var(--px-surface) !important;
-    border: 2px solid var(--px-border);
-    border-top: 4px solid var(--color-link);
+    border: none;
     border-radius: 0;
-    box-shadow: 4px 4px 0 var(--px-shadow);
-    padding: 1rem 1.1rem;
+    box-shadow:
+      0 -2px 0 0 var(--px-border),
+      0 2px 0 0 var(--px-border),
+      -2px 0 0 0 var(--px-border),
+      2px 0 0 0 var(--px-border),
+      inset 0 24px 0 0 var(--px-code-bg),
+      inset 0 26px 0 0 var(--px-border),
+      inset 2px 2px 0 0 var(--px-bevel-light),
+      inset -2px -2px 0 0 var(--px-bevel-dark),
+      5px 5px 0 0 var(--px-shadow);
+    padding: 2.35rem 1.15rem 1.05rem;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 9px;
+      left: 12px;
+      width: 6px;
+      height: 6px;
+      background: var(--px-green);
+      box-shadow:
+        12px 0 0 0 var(--color-link),
+        24px 0 0 0 var(--px-border);
+      pointer-events: none;
+    }
 
     code {
       background: transparent;
       border: none;
+      box-shadow: none;
       padding: 0;
+      margin: 0;
       color: inherit;
     }
   }
 
   blockquote {
-    border: 1px solid var(--px-border);
-    border-inline-start: 4px solid var(--px-green);
+    border: none;
     background: var(--px-surface);
     border-radius: 0;
-    box-shadow: 3px 3px 0 var(--px-shadow);
-    padding: 0.6rem 1rem;
+    box-shadow:
+      0 -2px 0 0 var(--px-border),
+      0 2px 0 0 var(--px-border),
+      -2px 0 0 0 var(--px-border),
+      2px 0 0 0 var(--px-border),
+      inset 6px 0 0 0 var(--px-green),
+      inset 0 2px 0 0 var(--px-bevel-light),
+      inset -2px -2px 0 0 var(--px-bevel-dark),
+      4px 4px 0 0 var(--px-shadow);
+    padding: 0.7rem 1.05rem 0.7rem 1.2rem;
   }
 
   table {
-    border-collapse: collapse;
-    border: 2px solid var(--px-border);
-    box-shadow: 4px 4px 0 var(--px-shadow);
+    border-collapse: separate;
+    border-spacing: 0;
+    border: none;
+    box-shadow:
+      0 -2px 0 0 var(--px-border),
+      0 2px 0 0 var(--px-border),
+      -2px 0 0 0 var(--px-border),
+      2px 0 0 0 var(--px-border),
+      4px 4px 0 0 var(--px-shadow);
 
     th {
-      background: var(--px-surface);
+      background: var(--px-code-bg);
       font-family: var(--px-mono);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
+      letter-spacing: 0.04em;
       border-bottom: 2px solid var(--px-border);
+      box-shadow: inset 0 2px 0 0 var(--px-bevel-light);
+    }
+
+    tr:nth-child(even) td {
+      background: rgba(127, 156, 196, 0.04);
     }
 
     tr:hover td {
@@ -270,40 +501,44 @@ kbd,
 
   hr {
     border: none;
-    border-top: 2px dashed var(--px-border);
-    height: 0;
-    background: none;
-    margin: 1.5rem 0;
+    height: 4px;
+    background: repeating-linear-gradient(90deg, var(--px-border) 0 8px, transparent 8px 14px);
+    margin: 1.75rem 0;
   }
 
-  /* Arcade Pixel Buttons */
+  /* Arcade 16-bit Pixel Buttons */
   a.book-btn[href] {
-    @include px-box(4px, true);
-    border-color: var(--color-link);
+    @include px-box(4px, true, var(--color-link));
     color: var(--color-link);
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    font-weight: 800;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    padding: 0.15rem 1.15rem;
+    padding: 0.25rem 1.25rem;
 
     &:hover {
       color: var(--body-background);
       background: var(--color-link);
-      box-shadow: 6px 6px 0 var(--px-shadow-accent);
     }
   }
 
-  /* Pixel Badge */
+  /* Notched Pixel Badge */
   .book-badge {
     border-radius: 0;
-    border-width: 2px;
-    box-shadow: 3px 3px 0 var(--px-shadow);
+    border: none;
+    box-shadow:
+      0 -2px 0 0 var(--px-border),
+      0 2px 0 0 var(--px-border),
+      -2px 0 0 0 var(--px-border),
+      2px 0 0 0 var(--px-border),
+      inset 2px 2px 0 0 var(--px-bevel-light),
+      inset -2px -2px 0 0 var(--px-bevel-dark),
+      3px 3px 0 0 var(--px-shadow);
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
   }
 }
 
-/* 5. Minimal Centered Pixel-Geek Home Hero */
+/* 5. Arcade Title-Screen Pixel Home Hero */
 .home-hero {
   display: flex;
   flex-direction: column;
@@ -311,7 +546,7 @@ kbd,
   justify-content: center;
   min-height: 78vh;
   text-align: center;
-  gap: 0.85rem;
+  gap: 0.95rem;
 }
 
 .home-hero__avatar {
@@ -322,19 +557,19 @@ kbd,
   border: 3px solid var(--px-border);
   image-rendering: pixelated;
   box-shadow:
-    0 0 0 3px var(--body-background),
-    6px 6px 0 0 var(--color-link),
-    10px 10px 0 0 var(--px-shadow);
-  margin-bottom: 0.45rem;
-  transition: transform 80ms steps(2), border-color 90ms ease, box-shadow 80ms steps(2);
+    6px 6px 0 0 var(--px-shadow),
+    0 0 28px 4px rgba(0, 174, 255, 0.45),
+    0 0 64px 12px rgba(0, 102, 255, 0.3);
+  margin-bottom: 0.65rem;
+  transition: transform 90ms steps(2), border-color 140ms ease, box-shadow 180ms ease;
 
   &:hover {
     transform: translate(-2px, -2px);
-    border-color: var(--px-green);
+    border-color: var(--color-link);
     box-shadow:
-      0 0 0 3px var(--body-background),
-      8px 8px 0 0 var(--px-green),
-      12px 12px 0 0 var(--px-shadow);
+      8px 8px 0 0 var(--px-shadow),
+      0 0 36px 6px rgba(0, 195, 255, 0.58),
+      0 0 78px 16px rgba(0, 118, 255, 0.38);
   }
 }
 
@@ -344,12 +579,13 @@ kbd,
   font-weight: 800;
   font-size: 3.2rem;
   line-height: 1.15;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   margin: 0.35rem 0 0 !important;
   text-transform: uppercase;
   text-shadow:
-    3px 3px 0 var(--px-shadow-accent),
-    6px 6px 0 var(--px-shadow);
+    2px 2px 0 var(--color-link),
+    5px 5px 0 var(--px-shadow-accent),
+    8px 8px 0 var(--px-shadow);
 }
 
 .home-hero__badge {
@@ -373,6 +609,964 @@ kbd,
   }
 }
 
+/* 5.5. Site-Wide Iron Lung Blood-Red Cthulhu Theme, Passive SAN Instrument & Homepage Backdrop */
+.cthulhu-backdrop,
+.iron-inner-atmosphere,
+.abyss-hud {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), visibility 320ms;
+  will-change: opacity;
+}
+
+html[data-site-theme="geek"] {
+  .cthulhu-backdrop,
+  .iron-inner-atmosphere,
+  .abyss-hud {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  body.book-kind-home {
+    .home-hero__avatar {
+      animation: hero-reveal-geek 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .home-hero__title {
+      animation: hero-reveal-geek 400ms cubic-bezier(0.16, 1, 0.3, 1) 45ms both;
+    }
+
+    .home-hero__badge {
+      animation: hero-reveal-geek 400ms cubic-bezier(0.16, 1, 0.3, 1) 90ms both;
+    }
+
+    .home-hero__actions {
+      animation: hero-reveal-geek 420ms cubic-bezier(0.16, 1, 0.3, 1) 135ms both;
+    }
+  }
+}
+
+body.book-kind-home {
+  .home-hero__avatar,
+  .home-hero__title,
+  .home-hero__badge,
+  .home-hero__actions {
+    will-change: transform, opacity;
+  }
+
+  .home-hero__title {
+    transition: color 260ms cubic-bezier(0.22, 1, 0.36, 1), text-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Global Iron Lung Blood-Red Pixel Palette (Homepage + All Docs / Inner Pages) */
+html:not([data-site-theme="geek"]) body {
+  --body-background: #080305;
+  --body-font-color: #f0dce0;
+  --color-link: #ff2a3c;
+  --color-visited-link: #ff7a85;
+  --gray-100: #16070b;
+  --gray-200: #2a0d14;
+  --gray-500: #a87b83;
+
+  --px-surface: #14070b;
+  --px-surface-hover: #240a12;
+  --px-border: #6b1d28;
+  --px-shadow: #030102;
+  --px-shadow-accent: #680b18;
+  --px-bevel-light: rgba(255, 130, 140, 0.16);
+  --px-bevel-dark: rgba(0, 0, 0, 0.62);
+  --px-green: #ff9e2c;
+  --px-code-bg: #1c090f;
+  --px-grid: rgba(220, 38, 38, 0.06);
+  --px-grid-dot: rgba(255, 42, 60, 0.22);
+  --px-scanline: rgba(0, 0, 0, 0.24);
+
+  @include accent("default", #9c6a73);
+  @include accent("note", #ff2a3c);
+  @include accent("tip", #ff9e2c);
+  @include accent("important", #e11d48);
+  @include accent("warning", #f59e0b);
+  @include accent("caution", #ff1e34);
+  @include accent("info", #dc2626);
+  @include accent("success", #ff9e2c);
+  @include accent("danger", #ff1e34);
+
+  background-color: var(--body-background);
+  background-image:
+    radial-gradient(ellipse 74% 52% at 50% 0%, rgba(165, 18, 32, 0.14) 0%, transparent 65%),
+    radial-gradient(ellipse 84% 40% at 50% 108%, rgba(185, 22, 38, 0.16) 0%, transparent 66%),
+    radial-gradient(var(--px-grid-dot) 1.2px, transparent 1.2px),
+    linear-gradient(var(--px-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--px-grid) 1px, transparent 1px),
+    repeating-linear-gradient(0deg, transparent 0 3px, var(--px-scanline) 3px 4px);
+  background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px, 24px 24px, 100% 4px;
+  background-attachment: fixed, fixed, scroll, scroll, scroll, scroll;
+
+  main.container {
+    position: relative;
+    z-index: 2;
+  }
+
+  .book-brand img {
+    filter: contrast(1.06) saturate(0.84) sepia(0.14) hue-rotate(-14deg);
+  }
+}
+
+/* Subtle non-intrusive Iron Lung submarine vignette on inner reading pages */
+.iron-inner-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 82% 78% at 50% 50%, transparent 52%, rgba(20, 3, 6, 0.56) 100%),
+    linear-gradient(rgba(255, 42, 60, 0.35), rgba(255, 42, 60, 0.35)) 12px 12px / 14px 2px no-repeat,
+    linear-gradient(rgba(255, 42, 60, 0.35), rgba(255, 42, 60, 0.35)) 12px 12px / 2px 14px no-repeat,
+    linear-gradient(rgba(255, 42, 60, 0.35), rgba(255, 42, 60, 0.35)) calc(100% - 12px) calc(100% - 12px) / 14px 2px no-repeat,
+    linear-gradient(rgba(255, 42, 60, 0.35), rgba(255, 42, 60, 0.35)) calc(100% - 12px) calc(100% - 12px) / 2px 14px no-repeat;
+}
+
+/* Homepage Enhanced Blood-Ocean Backdrop & Hero Animations */
+html:not([data-site-theme="geek"]) body.book-kind-home {
+  background-image:
+    radial-gradient(ellipse 68% 58% at 50% 44%, rgba(185, 22, 38, 0.22) 0%, rgba(105, 10, 20, 0.1) 40%, transparent 74%),
+    radial-gradient(ellipse 88% 44% at 50% 106%, rgba(220, 38, 38, 0.24) 0%, rgba(120, 12, 22, 0.14) 36%, transparent 72%),
+    radial-gradient(var(--px-grid-dot) 1.2px, transparent 1.2px),
+    linear-gradient(var(--px-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--px-grid) 1px, transparent 1px),
+    repeating-linear-gradient(0deg, transparent 0 3px, var(--px-scanline) 3px 4px);
+
+  .home-hero {
+    position: relative;
+    z-index: 2;
+  }
+
+  .home-hero__avatar {
+    border-color: #7c1f2b;
+    filter: contrast(1.06) saturate(0.86) sepia(0.14) hue-rotate(-14deg);
+    animation:
+      cthulhu-summon 380ms cubic-bezier(0.16, 1, 0.3, 1) both,
+      cthulhu-float 5.4s ease-in-out 380ms infinite,
+      cthulhu-aura 5.6s ease-in-out infinite;
+
+    &:hover {
+      border-color: var(--eldritch-blood);
+      filter: contrast(1.12) saturate(0.95);
+      box-shadow:
+        8px 8px 0 0 var(--px-shadow),
+        0 0 36px 6px rgba(255, 42, 60, 0.56),
+        0 0 82px 18px rgba(153, 16, 28, 0.48);
+    }
+  }
+
+  .home-hero__title {
+    position: relative;
+    display: inline-block;
+    color: #fff1f2;
+    text-shadow:
+      2px 2px 0 #dc2626,
+      5px 5px 0 #680b18,
+      8px 8px 0 var(--px-shadow);
+    animation: cthulhu-summon 400ms cubic-bezier(0.16, 1, 0.3, 1) 45ms both;
+
+    &::before,
+    &::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      text-shadow: none;
+    }
+
+    &::before {
+      color: var(--eldritch-blood);
+      animation: cthulhu-glitch-a 6.8s steps(2, end) infinite;
+    }
+
+    &::after {
+      color: var(--eldritch-amber);
+      animation: cthulhu-glitch-b 6.8s steps(2, end) infinite;
+    }
+
+    &:hover::before {
+      animation: cthulhu-glitch-hover-a 480ms steps(2, end) infinite;
+    }
+
+    &:hover::after {
+      animation: cthulhu-glitch-hover-b 480ms steps(2, end) infinite;
+    }
+  }
+
+  .home-hero__badge {
+    animation: cthulhu-summon 400ms cubic-bezier(0.16, 1, 0.3, 1) 90ms both;
+  }
+
+  .home-hero__actions {
+    animation: cthulhu-summon 420ms cubic-bezier(0.16, 1, 0.3, 1) 135ms both;
+
+    a.book-btn[href]:hover {
+      box-shadow:
+        0 -2px 0 0 var(--eldritch-blood),
+        0 2px 0 0 var(--eldritch-blood),
+        -2px 0 0 0 var(--eldritch-blood),
+        2px 0 0 0 var(--eldritch-blood),
+        inset 2px 2px 0 0 var(--px-bevel-light),
+        inset -2px -2px 0 0 var(--px-bevel-dark),
+        6px 6px 0 0 var(--px-shadow-accent),
+        0 0 22px 3px rgba(255, 42, 60, 0.45);
+    }
+  }
+}
+
+/* SAN-Drop Escalating Glitch Tiers */
+html[data-site-theme="cthulhu"][data-san-tier="uneasy"] {
+  body.book-kind-home .home-hero__title {
+    &::before {
+      animation: cthulhu-glitch-a 3.0s steps(2, end) infinite;
+    }
+    &::after {
+      animation: cthulhu-glitch-b 3.0s steps(2, end) infinite;
+    }
+  }
+}
+
+html[data-site-theme="cthulhu"][data-san-tier="critical"] {
+  body.book-kind-home .home-hero__title {
+    &::before {
+      animation: cthulhu-glitch-intense-a 1.15s steps(2, end) infinite;
+    }
+    &::after {
+      animation: cthulhu-glitch-intense-b 1.15s steps(2, end) infinite;
+    }
+  }
+
+  .cthulhu-glitch-overlay {
+    opacity: 0.45;
+    animation: cthulhu-crt-tear 1.4s steps(3, end) infinite;
+  }
+
+  .san-meter {
+    animation: cthulhu-hud-jitter 1.2s steps(2, end) infinite;
+  }
+}
+
+html[data-site-theme="cthulhu"][data-san-tier="madness"] {
+  body.book-kind-home .home-hero__title {
+    &::before {
+      color: #ff2a3c;
+      animation: cthulhu-glitch-intense-a 420ms steps(2, end) infinite;
+    }
+    &::after {
+      color: var(--eldritch-bone);
+      animation: cthulhu-glitch-intense-b 420ms steps(2, end) infinite;
+    }
+  }
+
+  body.book-kind-home .home-hero__avatar {
+    filter: contrast(1.22) saturate(1.15) sepia(0.28) hue-rotate(-24deg);
+  }
+
+  .cthulhu-glitch-overlay {
+    opacity: 0.78;
+    animation: cthulhu-crt-tear 460ms steps(3, end) infinite;
+  }
+
+  .san-meter {
+    animation: cthulhu-hud-jitter 360ms steps(2, end) infinite;
+  }
+}
+
+html[data-site-theme="cthulhu"].is-san-shock {
+  body.book-kind-home .home-hero {
+    animation: cthulhu-screen-jolt 260ms steps(3, end) 2;
+  }
+
+  body.book-kind-home .home-hero__title {
+    &::before {
+      color: #ff2a3c;
+      animation: cthulhu-glitch-intense-a 160ms steps(2, end) infinite !important;
+    }
+    &::after {
+      color: #ffe4e6;
+      animation: cthulhu-glitch-intense-b 160ms steps(2, end) infinite !important;
+    }
+  }
+
+  .cthulhu-glitch-overlay {
+    opacity: 0.96 !important;
+    animation: cthulhu-shock-flash 220ms steps(2, end) infinite !important;
+  }
+}
+
+/* Backdrop Layers */
+.cthulhu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+
+/* Default Impenetrable Dark-Red Blood Sea (when X-Ray is off) */
+.cthulhu-blood-sea {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 90% 62% at 50% 96%, rgba(112, 10, 22, 0.56) 0%, rgba(56, 5, 12, 0.36) 44%, transparent 78%),
+    radial-gradient(ellipse 72% 54% at 24% 28%, rgba(88, 8, 18, 0.34) 0%, transparent 66%),
+    radial-gradient(ellipse 68% 52% at 78% 72%, rgba(98, 9, 20, 0.38) 0%, transparent 68%),
+    linear-gradient(180deg, rgba(16, 3, 6, 0.72) 0%, rgba(44, 5, 11, 0.56) 54%, rgba(72, 7, 15, 0.68) 100%);
+  animation: blood-sea-swell 11s ease-in-out infinite;
+}
+
+.cthulhu-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 70% 64% at 50% 48%,
+    transparent 26%,
+    rgba(28, 3, 7, 0.54) 70%,
+    var(--eldritch-abyss) 100%
+  );
+}
+
+.cthulhu-hull-corners {
+  position: absolute;
+  inset: 12px;
+  pointer-events: none;
+  opacity: 0.42;
+  background:
+    linear-gradient(var(--eldritch-blood), var(--eldritch-blood)) left top / 18px 2px no-repeat,
+    linear-gradient(var(--eldritch-blood), var(--eldritch-blood)) left top / 2px 18px no-repeat,
+    linear-gradient(var(--eldritch-blood), var(--eldritch-blood)) right top / 18px 2px no-repeat,
+    linear-gradient(var(--eldritch-blood), var(--eldritch-blood)) right top / 2px 18px no-repeat,
+    linear-gradient(var(--eldritch-blood), var(--eldritch-blood)) left bottom / 18px 2px no-repeat,
+    linear-gradient(var(--eldritch-blood), var(--eldritch-blood)) left bottom / 2px 18px no-repeat,
+    linear-gradient(var(--eldritch-blood), var(--eldritch-blood)) right bottom / 18px 2px no-repeat,
+    linear-gradient(var(--eldritch-blood), var(--eldritch-blood)) right bottom / 2px 18px no-repeat;
+}
+
+/* First-Person Pixel-Art Bone Fish X-Ray Photograph Stage (Hidden in Dark Blood Sea until X-RAY) */
+.cthulhu-xray-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: calc(var(--xray-vis, 0) * 0.94);
+  will-change: opacity, transform;
+
+  &.is-snapping {
+    animation: xray-shutter-recoil 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+.cthulhu-xray-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: contrast(1.12) saturate(0.96) brightness(0.92);
+  display: block;
+}
+
+.cthulhu-xray-scanlines {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(6, 1, 2, 0.28) 0 2px,
+      transparent 2px 4px
+    ),
+    radial-gradient(ellipse 60% 56% at 50% 48%, rgba(8, 2, 4, 0.28) 0%, rgba(12, 2, 5, 0.14) 52%, rgba(6, 1, 2, 0.72) 100%);
+}
+
+@keyframes xray-shutter-recoil {
+  0% {
+    transform: scale(1.032);
+    filter: brightness(1.45) contrast(1.3);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1) contrast(1);
+  }
+}
+
+.cthulhu-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.cthulhu-scan-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12vh;
+  height: 11vh;
+  opacity: var(--xray-vis, 0);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--eldritch-scan) 58%,
+    rgba(255, 64, 78, 0.24) 94%,
+    transparent 100%
+  );
+  will-change: transform, opacity;
+  animation: cthulhu-sonar-sweep 8.8s linear infinite;
+}
+
+/* Iron Lung X-Ray Radiograph Camera Flash */
+.cthulhu-xray-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: calc(var(--xray-flash, 0) * 0.58);
+  background:
+    radial-gradient(ellipse 68% 62% at 50% 48%, rgba(255, 232, 228, 0.72) 0%, rgba(255, 72, 86, 0.32) 48%, rgba(40, 4, 8, 0.1) 100%),
+    repeating-linear-gradient(0deg, rgba(255, 240, 238, 0.16) 0 2px, transparent 2px 6px);
+  will-change: opacity;
+}
+
+.cthulhu-glitch-overlay {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 32, 52, 0.14) 0 2px,
+      transparent 2px 6px,
+      rgba(255, 196, 196, 0.08) 6px 8px,
+      transparent 8px 14px
+    ),
+    radial-gradient(ellipse 75% 70% at 50% 50%, transparent 40%, rgba(220, 20, 40, 0.44) 100%);
+  transition: opacity 120ms steps(2);
+}
+
+/* Top-Left Iron Lung Submarine Console: Passive SAN Instrument + X-Ray Shutter */
+.abyss-hud {
+  position: fixed;
+  top: 1.55rem;
+  left: 1.7rem;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  pointer-events: none;
+  font-family: var(--px-mono);
+}
+
+.san-meter {
+  @include px-box(3px, false);
+  width: 198px;
+  padding: 0.52rem 0.7rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  text-align: left;
+  font-family: var(--px-mono);
+  color: var(--body-font-color);
+  user-select: none;
+}
+
+.xray-trigger {
+  @include px-box(3px, true);
+  pointer-events: auto;
+  width: 198px;
+  padding: 0.48rem 0.7rem 0.42rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  cursor: pointer;
+  font-family: var(--px-mono);
+  color: var(--body-font-color);
+  user-select: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--eldritch-blood);
+    outline-offset: 2px;
+  }
+
+  &.is-exposed {
+    background: var(--px-surface-hover);
+    box-shadow:
+      0 -2px 0 0 var(--eldritch-blood),
+      0 2px 0 0 var(--eldritch-blood),
+      -2px 0 0 0 var(--eldritch-blood),
+      2px 0 0 0 var(--eldritch-blood),
+      inset 2px 2px 0 0 var(--px-bevel-light),
+      inset -2px -2px 0 0 var(--px-bevel-dark),
+      3px 3px 0 0 var(--px-shadow),
+      0 0 16px 1px rgba(255, 42, 60, 0.32);
+
+    .xray-trigger__icon {
+      color: var(--eldritch-bone);
+    }
+
+    .xray-trigger__state {
+      color: var(--eldritch-blood);
+    }
+  }
+
+  &.is-charging {
+    opacity: 0.78;
+  }
+}
+
+.xray-trigger__row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.48rem;
+  font-size: 0.76rem;
+  line-height: 1;
+}
+
+.xray-trigger__icon {
+  flex-shrink: 0;
+  color: var(--eldritch-blood);
+  transition: color 160ms ease;
+}
+
+.xray-trigger__label {
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--body-font-color);
+  margin-right: auto;
+}
+
+.xray-trigger__state {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--eldritch-amber);
+}
+
+.xray-trigger__track {
+  width: 100%;
+  height: 4px;
+  background: #090204;
+  overflow: hidden;
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.8);
+}
+
+.xray-trigger__bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #dc2626 0%, #ff4d5a 65%, #ffe4e6 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.san-meter__head {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.san-meter__title {
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: var(--eldritch-blood);
+}
+
+.san-meter__val {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--body-font-color);
+  margin-right: auto;
+  margin-left: 0.25rem;
+}
+
+.san-meter__status {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--eldritch-amber);
+}
+
+.san-meter__bars {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+  padding: 3px;
+  background: #070204;
+  box-shadow:
+    inset 1px 1px 0 0 rgba(0, 0, 0, 0.8),
+    inset -1px -1px 0 0 rgba(255, 80, 96, 0.14);
+}
+
+.san-meter__seg {
+  display: block;
+  height: 10px;
+  background: #23090e;
+  box-shadow: inset 0 -1px 0 0 rgba(0, 0, 0, 0.45);
+  transition: background-color 80ms steps(2), box-shadow 80ms steps(2);
+
+  &.is-on {
+    background: #d92638;
+    box-shadow:
+      inset 0 2px 0 0 rgba(255, 160, 168, 0.45),
+      0 0 6px rgba(255, 42, 60, 0.45);
+  }
+
+  &.is-edge {
+    background: var(--eldritch-amber);
+    box-shadow: 0 0 8px rgba(255, 158, 44, 0.7);
+    animation: px-led 0.65s steps(2, end) infinite;
+  }
+}
+
+html[data-san-tier="critical"] .san-meter__seg.is-on,
+html[data-san-tier="madness"] .san-meter__seg.is-on {
+  background: #ff1e34;
+  box-shadow:
+    inset 0 2px 0 0 rgba(255, 220, 224, 0.55),
+    0 0 8px rgba(255, 30, 52, 0.8);
+}
+
+html[data-san-tier="critical"] .san-meter__status,
+html[data-san-tier="madness"] .san-meter__status {
+  color: #ff2a3c;
+  animation: px-led 0.55s steps(2, end) infinite;
+}
+
+.san-meter__hint {
+  font-size: 0.64rem;
+  color: var(--gray-500);
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Keyframes */
+@keyframes cthulhu-spin-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cthulhu-spin-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes cthulhu-sigil-breathe {
+  0%, 100% {
+    opacity: 0.52;
+    transform: scale(0.985);
+  }
+  50% {
+    opacity: 0.94;
+    transform: scale(1.028);
+  }
+}
+
+@keyframes cthulhu-sonar-sweep {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: calc(var(--xray-vis, 0) * 0.88);
+  }
+  82% {
+    opacity: calc(var(--xray-vis, 0) * 0.72);
+  }
+  100% {
+    transform: translateY(124vh);
+    opacity: 0;
+  }
+}
+
+@keyframes cthulhu-summon {
+  0% {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes hero-reveal-geek {
+  0% {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes cthulhu-float {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+@keyframes cthulhu-aura {
+  0%, 100% {
+    box-shadow:
+      6px 6px 0 0 var(--px-shadow),
+      0 0 28px 4px rgba(220, 38, 38, 0.48),
+      0 0 68px 14px rgba(128, 12, 24, 0.38);
+  }
+  50% {
+    box-shadow:
+      6px 6px 0 0 var(--px-shadow),
+      0 0 36px 6px rgba(255, 42, 60, 0.56),
+      0 0 78px 16px rgba(180, 48, 18, 0.36);
+  }
+}
+
+@keyframes cthulhu-glitch-a {
+  0%, 91%, 100% {
+    opacity: 0;
+    transform: translate(0, 0);
+    clip-path: inset(0 0 100% 0);
+  }
+  92% {
+    opacity: 0.86;
+    transform: translate(-3px, -1px);
+    clip-path: inset(12% 0 58% 0);
+  }
+  94% {
+    opacity: 0.82;
+    transform: translate(3px, 1px);
+    clip-path: inset(62% 0 14% 0);
+  }
+  96% {
+    opacity: 0.68;
+    transform: translate(-2px, 0);
+    clip-path: inset(34% 0 42% 0);
+  }
+  98% {
+    opacity: 0;
+    transform: translate(0, 0);
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+@keyframes cthulhu-glitch-b {
+  0%, 91.5%, 100% {
+    opacity: 0;
+    transform: translate(0, 0);
+    clip-path: inset(100% 0 0 0);
+  }
+  92.5% {
+    opacity: 0.76;
+    transform: translate(3px, 1px);
+    clip-path: inset(54% 0 20% 0);
+  }
+  94.5% {
+    opacity: 0.78;
+    transform: translate(-3px, -1px);
+    clip-path: inset(18% 0 60% 0);
+  }
+  96.5% {
+    opacity: 0.58;
+    transform: translate(2px, 0);
+    clip-path: inset(72% 0 8% 0);
+  }
+  98.5% {
+    opacity: 0;
+    transform: translate(0, 0);
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+@keyframes cthulhu-glitch-hover-a {
+  0%, 100% {
+    opacity: 0.72;
+    transform: translate(-3px, 0);
+    clip-path: inset(14% 0 54% 0);
+  }
+  50% {
+    opacity: 0.62;
+    transform: translate(3px, -1px);
+    clip-path: inset(56% 0 16% 0);
+  }
+}
+
+@keyframes cthulhu-glitch-hover-b {
+  0%, 100% {
+    opacity: 0.62;
+    transform: translate(3px, 1px);
+    clip-path: inset(46% 0 24% 0);
+  }
+  50% {
+    opacity: 0.66;
+    transform: translate(-3px, 0);
+    clip-path: inset(18% 0 60% 0);
+  }
+}
+
+@keyframes cthulhu-glitch-intense-a {
+  0% {
+    opacity: 0.92;
+    transform: translate(-5px, -1px);
+    clip-path: inset(8% 0 62% 0);
+  }
+  33% {
+    opacity: 0.88;
+    transform: translate(6px, 2px);
+    clip-path: inset(52% 0 18% 0);
+  }
+  66% {
+    opacity: 0.82;
+    transform: translate(-4px, 1px);
+    clip-path: inset(28% 0 42% 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+@keyframes cthulhu-glitch-intense-b {
+  0% {
+    opacity: 0.85;
+    transform: translate(5px, 1px);
+    clip-path: inset(60% 0 12% 0);
+  }
+  33% {
+    opacity: 0.82;
+    transform: translate(-6px, -2px);
+    clip-path: inset(16% 0 56% 0);
+  }
+  66% {
+    opacity: 0.78;
+    transform: translate(4px, 0);
+    clip-path: inset(40% 0 32% 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+@keyframes cthulhu-crt-tear {
+  0%, 72%, 100% {
+    transform: translate(0, 0);
+    clip-path: inset(0 0 0 0);
+  }
+  76% {
+    transform: translate(-5px, 0);
+    clip-path: inset(18% 0 56% 0);
+  }
+  84% {
+    transform: translate(5px, 0);
+    clip-path: inset(62% 0 14% 0);
+  }
+  92% {
+    transform: translate(-3px, 1px);
+    clip-path: inset(35% 0 38% 0);
+  }
+}
+
+@keyframes cthulhu-shock-flash {
+  0% {
+    transform: translate(-6px, 0);
+    clip-path: inset(10% 0 48% 0);
+  }
+  50% {
+    transform: translate(6px, -2px);
+    clip-path: inset(44% 0 12% 0);
+  }
+  100% {
+    transform: translate(0, 0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes cthulhu-screen-jolt {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-4px, 1px);
+  }
+  50% {
+    transform: translate(4px, -2px);
+  }
+  75% {
+    transform: translate(-2px, 1px);
+  }
+}
+
+@keyframes cthulhu-hud-jitter {
+  0%, 82%, 100% {
+    translate: 0 0;
+  }
+  86% {
+    translate: -2px 0;
+  }
+  92% {
+    translate: 2px -1px;
+  }
+}
+
+@keyframes blood-sea-swell {
+  0%, 100% {
+    opacity: 0.88;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 56rem) {
+  .abyss-hud {
+    top: 1.15rem;
+    left: 1.15rem;
+    gap: 0.45rem;
+  }
+
+  .san-meter,
+  .xray-trigger {
+    width: 170px;
+    padding: 0.44rem 0.56rem;
+  }
+}
+
 /* 6. Module Overview & Navigation Portal Cards */
 .geek-module-grid {
   display: grid;
@@ -382,6 +1576,7 @@ kbd,
 
 .geek-module-card {
   @include px-box(4px, true);
+  contain: layout style;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -412,11 +1607,11 @@ kbd,
 
 .nav-card {
   @include px-box(4px, true);
+  contain: layout style;
   display: flex;
   align-items: center;
   padding: 0.85rem 1rem;
   text-decoration: none !important;
-  overflow: hidden;
 
   &:hover .nav-ext {
     opacity: 1;
@@ -436,7 +1631,13 @@ kbd,
   align-items: center;
   justify-content: center;
   background: rgba(220, 230, 242, 0.92);
-  border: 2px solid var(--px-border);
+  border: none;
+  box-shadow:
+    0 -2px 0 0 var(--px-border),
+    0 2px 0 0 var(--px-border),
+    -2px 0 0 0 var(--px-border),
+    2px 0 0 0 var(--px-border),
+    inset 2px 2px 0 0 var(--px-bevel-dark);
   padding: 4px;
 
   img {
@@ -557,11 +1758,24 @@ kbd,
 }
 
 .showcase-dot {
+  position: relative;
   width: 7px;
   height: 7px;
   border-radius: 0;
   background: var(--px-green);
-  animation: px-led 1.8s steps(2, end) infinite;
+  will-change: opacity, transform;
+  animation: px-led 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    background: var(--px-green);
+    filter: blur(4px);
+    pointer-events: none;
+    will-change: opacity, transform;
+    animation: px-led-glow 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
 }
 
 .showcase-placeholder {
@@ -604,6 +1818,7 @@ kbd,
 
 .showcase-card {
   @include px-box(4px, true);
+  contain: layout style;
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
@@ -666,49 +1881,137 @@ kbd,
   padding-top: 4.1rem;
 }
 
-.portal-dock {
+.site-top-dock {
   position: fixed;
   top: 0.9rem;
   right: 1.5rem;
   z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Cryptic Text-Free Red/Blue Breathing Pixel LED Switch */
+.theme-orb {
+  @include px-box(3px, true);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+}
+
+.theme-orb__led {
+  position: relative;
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 0;
+  background: #ff2a3c;
+  box-shadow:
+    inset 2px 2px 0 0 rgba(255, 220, 224, 0.55),
+    0 0 8px 2px rgba(255, 42, 60, 0.75),
+    0 0 18px 4px rgba(220, 20, 38, 0.45);
+  animation: orb-breathe-red 2.8s ease-in-out infinite;
+}
+
+html[data-site-theme="geek"] .theme-orb__led {
+  background: #00e5ff;
+  box-shadow:
+    inset 2px 2px 0 0 rgba(230, 252, 255, 0.68),
+    0 0 8px 2px rgba(0, 229, 255, 0.78),
+    0 0 18px 4px rgba(0, 148, 255, 0.45);
+  animation: orb-breathe-blue 2.8s ease-in-out infinite;
+}
+
+@keyframes orb-breathe-red {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.84);
+    box-shadow:
+      inset 2px 2px 0 0 rgba(255, 210, 216, 0.35),
+      0 0 5px 1px rgba(255, 42, 60, 0.4),
+      0 0 10px 2px rgba(185, 16, 32, 0.2);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+    box-shadow:
+      inset 2px 2px 0 0 rgba(255, 235, 238, 0.72),
+      0 0 10px 3px rgba(255, 42, 60, 0.92),
+      0 0 22px 6px rgba(220, 20, 38, 0.58);
+  }
+}
+
+@keyframes orb-breathe-blue {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.84);
+    box-shadow:
+      inset 2px 2px 0 0 rgba(210, 248, 255, 0.38),
+      0 0 5px 1px rgba(0, 229, 255, 0.42),
+      0 0 10px 2px rgba(0, 132, 255, 0.22);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+    box-shadow:
+      inset 2px 2px 0 0 rgba(235, 253, 255, 0.78),
+      0 0 10px 3px rgba(0, 229, 255, 0.95),
+      0 0 22px 6px rgba(0, 152, 255, 0.6);
+  }
+}
+
+.portal-dock {
+  position: relative;
 }
 
 .portal-trigger {
+  @include px-box(3px, false);
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
   padding: 0.45rem 0.88rem;
-  border-radius: 0;
-  background: var(--px-surface);
-  border: 2px solid var(--px-border);
-  box-shadow: 3px 3px 0 var(--px-shadow);
   color: var(--gray-500) !important;
   font-size: 0.84rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-decoration: none !important;
   cursor: pointer;
-  transition: transform 80ms steps(2), border-color 90ms ease, box-shadow 80ms steps(2), color 90ms ease, background-color 90ms ease;
+  transition: transform 90ms steps(2), box-shadow 90ms steps(2), color 100ms ease, background-color 100ms ease;
 }
 
 .portal-trigger__icon {
   color: var(--gray-500);
-  transition: transform 120ms steps(3), color 90ms ease;
+  transition: transform 140ms steps(3), color 90ms ease;
 }
 
 .portal-trigger__chevron {
   opacity: 0.7;
-  transition: transform 100ms steps(2), color 90ms ease;
+  transition: transform 120ms steps(2), color 90ms ease;
 }
 
 .portal-dock:hover .portal-trigger,
 .portal-dock:focus-within .portal-trigger,
 .portal-dock.is-open .portal-trigger {
   transform: translate(-2px, -2px);
-  border-color: var(--color-link);
   background: var(--px-surface-hover);
   color: var(--color-link) !important;
-  box-shadow: 5px 5px 0 var(--px-shadow-accent);
+  box-shadow:
+    0 -2px 0 0 var(--color-link),
+    0 2px 0 0 var(--color-link),
+    -2px 0 0 0 var(--color-link),
+    2px 0 0 0 var(--color-link),
+    inset 2px 2px 0 0 var(--px-bevel-light),
+    inset -2px -2px 0 0 var(--px-bevel-dark),
+    5px 5px 0 0 var(--px-shadow-accent);
 
   .portal-trigger__icon {
     transform: rotate(45deg);
@@ -724,29 +2027,36 @@ kbd,
 
 .portal-dropdown {
   position: absolute;
-  top: calc(100% + 10px);
+  top: calc(100% + 12px);
   right: 0;
-  width: 340px;
-  padding: 0.8rem;
+  width: 344px;
+  padding: 0.85rem;
   border-radius: 0;
   background: var(--px-surface);
-  border: 2px solid var(--color-link);
-  border-top-width: 4px;
-  box-shadow: 6px 6px 0 var(--px-shadow);
+  border: none;
+  box-shadow:
+    0 -2px 0 0 var(--color-link),
+    0 2px 0 0 var(--color-link),
+    -2px 0 0 0 var(--color-link),
+    2px 0 0 0 var(--color-link),
+    inset 0 4px 0 0 var(--color-link),
+    inset 2px 6px 0 0 var(--px-bevel-light),
+    inset -2px -2px 0 0 var(--px-bevel-dark),
+    6px 6px 0 0 var(--px-shadow);
 
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transform: translateY(-6px);
-  transition: opacity 100ms steps(3), transform 100ms steps(3), visibility 100ms;
+  transition: opacity 110ms steps(3), transform 110ms steps(3), visibility 110ms;
 
   &::before {
     content: "";
     position: absolute;
-    top: -14px;
+    top: -16px;
     left: 0;
     right: 0;
-    height: 16px;
+    height: 18px;
   }
 }
 
@@ -763,9 +2073,13 @@ kbd,
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding: 0 0.2rem 0.55rem;
-  margin-bottom: 0.55rem;
-  border-bottom: 2px dashed var(--px-border);
+  padding: 0.15rem 0.2rem 0.6rem;
+  margin-bottom: 0.65rem;
+  border-bottom: none;
+  background-image: repeating-linear-gradient(90deg, var(--px-border) 0 6px, transparent 6px 11px);
+  background-size: 100% 2px;
+  background-repeat: no-repeat;
+  background-position: left bottom;
 }
 
 .portal-dropdown__all {
@@ -782,30 +2096,23 @@ kbd,
 .portal-dropdown__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.55rem;
+  gap: 0.65rem;
 }
 
 .portal-item {
+  @include px-box(2px, true);
   display: flex;
   align-items: center;
   gap: 0.45rem;
   padding: 0.5rem 0.6rem;
-  border-radius: 0;
   background: var(--body-background);
-  border: 2px solid var(--px-border);
-  box-shadow: 2px 2px 0 var(--px-shadow);
   color: var(--body-font-color) !important;
   text-decoration: none !important;
   font-size: 0.82rem;
   font-weight: 600;
-  transition: transform 80ms steps(2), border-color 90ms ease, box-shadow 80ms steps(2), background-color 90ms ease;
 
   &:hover {
-    background: var(--px-surface-hover);
-    border-color: var(--color-link);
     color: var(--color-link) !important;
-    transform: translate(-2px, -2px);
-    box-shadow: 4px 4px 0 var(--px-shadow-accent);
 
     .portal-item__count {
       color: var(--px-green);
@@ -815,8 +2122,15 @@ kbd,
 
   &--active {
     background: var(--px-surface-hover);
-    border-color: var(--px-green);
     color: var(--px-green) !important;
+    box-shadow:
+      0 -2px 0 0 var(--px-green),
+      0 2px 0 0 var(--px-green),
+      -2px 0 0 0 var(--px-green),
+      2px 0 0 0 var(--px-green),
+      inset 2px 2px 0 0 var(--px-bevel-light),
+      inset -2px -2px 0 0 var(--px-bevel-dark),
+      3px 3px 0 0 var(--px-shadow);
   }
 }
 
@@ -853,7 +2167,7 @@ kbd,
     padding-top: 1rem;
   }
 
-  .portal-dock {
+  .site-top-dock {
     top: auto;
     bottom: 1.25rem;
     right: 1.25rem;
@@ -882,22 +2196,87 @@ kbd,
 }
 
 .site-copyright__dot {
+  position: relative;
   width: 6px;
   height: 6px;
   border-radius: 0;
   background: var(--px-green);
   box-shadow: 0 0 0 1px var(--px-shadow);
-  animation: px-led 2s steps(2, end) infinite;
+  will-change: opacity, transform;
+  animation: px-led 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    background: var(--px-green);
+    filter: blur(4px);
+    pointer-events: none;
+    will-change: opacity, transform;
+    animation: px-led-glow 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
 }
 
 @keyframes px-led {
-  0% {
+  0%, 100% {
     opacity: 1;
+    transform: scale(1);
   }
   50% {
-    opacity: 0.25;
+    opacity: 0.3;
+    transform: scale(0.86);
   }
-  100% {
-    opacity: 1;
+}
+
+@keyframes px-led-glow {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(1.15);
+  }
+  50% {
+    opacity: 0.08;
+    transform: scale(0.7);
+  }
+}
+
+/* 10. Local KaTeX overflow & reduced-motion polish */
+.book-math-block,
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase-dot,
+  .showcase-dot::after,
+  .site-copyright__dot,
+  .site-copyright__dot::after,
+  .theme-orb__led,
+  .san-meter,
+  .san-meter__seg,
+  .san-meter__status,
+  .cthulhu-blood-sea,
+  .cthulhu-xray-stage,
+  .cthulhu-scan-beam,
+  .cthulhu-glitch-overlay,
+  body.book-kind-home .home-hero,
+  body.book-kind-home .home-hero__avatar,
+  body.book-kind-home .home-hero__title,
+  body.book-kind-home .home-hero__title::before,
+  body.book-kind-home .home-hero__title::after,
+  body.book-kind-home .home-hero__badge,
+  body.book-kind-home .home-hero__actions {
+    animation: none !important;
+  }
+
+  .cthulhu-scan-beam,
+  .cthulhu-glitch-overlay {
+    display: none;
+  }
+
+  .book-menu nav > ul a,
+  .book-menu nav > ul a::before,
+  .book-menu nav > ul label > img:last-child {
+    transition: none;
   }
 }

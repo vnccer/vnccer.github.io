@@ -1,0 +1,708 @@
+{{- /* Homepage Iron Lung Dark Blood Sea, 10-Stage SAN-Driven Flesh-and-Bone Fish X-Ray Camera */ -}}
+<div class="cthulhu-backdrop" id="cthulhu-backdrop" aria-hidden="true" style="--xray-vis: 0; --xray-flash: 0;">
+  <div class="cthulhu-blood-sea"></div>
+
+  {{- /* First-Person Pixel-Art X-Ray Photograph Stage (10 progressive stages mapped to SAN 100% -> 0%) */ -}}
+  <div class="cthulhu-xray-stage" id="cthulhu-xray-stage" data-stage="1">
+    <img
+      class="cthulhu-xray-photo"
+      id="cthulhu-xray-photo"
+      src="{{ "xray/iron-lung-stage-01.png" | relURL }}"
+      alt=""
+      width="480"
+      height="270"
+      decoding="async"
+    />
+    <div class="cthulhu-xray-scanlines"></div>
+  </div>
+
+  <div class="cthulhu-vignette"></div>
+  <div class="cthulhu-hull-corners"></div>
+  <canvas class="cthulhu-canvas" id="cthulhu-abyss-canvas"></canvas>
+  <div class="cthulhu-scan-beam"></div>
+  <div class="cthulhu-xray-flash" id="cthulhu-xray-flash"></div>
+  <div class="cthulhu-glitch-overlay" id="cthulhu-glitch-overlay"></div>
+</div>
+
+{{- /* Top-Left Iron Lung Submarine Console: Passive SAN Instrument + X-Ray Shutter */ -}}
+<aside class="abyss-hud" id="abyss-hud" aria-label="铁肺深潜仪表盘">
+  <div class="san-meter" id="san-meter" role="status" aria-live="off">
+    <div class="san-meter__head">
+      <span class="san-meter__title">SAN</span>
+      <span class="san-meter__val" id="san-meter-val">96%</span>
+      <span class="san-meter__status" id="san-meter-status">NOMINAL</span>
+    </div>
+    <div class="san-meter__bars" id="san-meter-bars" aria-hidden="true">
+      <i class="san-meter__seg is-on"></i>
+      <i class="san-meter__seg is-on"></i>
+      <i class="san-meter__seg is-on"></i>
+      <i class="san-meter__seg is-on"></i>
+      <i class="san-meter__seg is-on"></i>
+      <i class="san-meter__seg is-on"></i>
+      <i class="san-meter__seg is-on"></i>
+      <i class="san-meter__seg is-on"></i>
+      <i class="san-meter__seg is-on"></i>
+      <i class="san-meter__seg is-on"></i>
+    </div>
+    <div class="san-meter__hint" id="san-meter-hint">3,820M · BLIND SEA</div>
+  </div>
+
+  <button
+    type="button"
+    class="xray-trigger"
+    id="xray-trigger"
+    aria-label="启动 X 光快门拍摄血海外部影像"
+  >
+    <span class="xray-trigger__row">
+      <svg class="xray-trigger__icon" viewBox="0 0 14 14" width="14" height="14" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="1" y="1" width="4" height="2" fill="currentColor" />
+        <rect x="1" y="1" width="2" height="4" fill="currentColor" />
+        <rect x="9" y="1" width="4" height="2" fill="currentColor" />
+        <rect x="11" y="1" width="2" height="4" fill="currentColor" />
+        <rect x="1" y="11" width="4" height="2" fill="currentColor" />
+        <rect x="1" y="9" width="2" height="4" fill="currentColor" />
+        <rect x="9" y="11" width="4" height="2" fill="currentColor" />
+        <rect x="11" y="9" width="2" height="4" fill="currentColor" />
+        <rect x="5" y="5" width="4" height="4" fill="currentColor" />
+      </svg>
+      <span class="xray-trigger__label">X-RAY</span>
+      <span class="xray-trigger__state" id="xray-state">READY</span>
+    </span>
+    <span class="xray-trigger__track" aria-hidden="true">
+      <span class="xray-trigger__bar" id="xray-bar"></span>
+    </span>
+  </button>
+</aside>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var backdrop = document.getElementById('cthulhu-backdrop');
+  var xrayStage = document.getElementById('cthulhu-xray-stage');
+  var xrayPhoto = document.getElementById('cthulhu-xray-photo');
+  var canvas = document.getElementById('cthulhu-abyss-canvas');
+  var sanValEl = document.getElementById('san-meter-val');
+  var sanStatusEl = document.getElementById('san-meter-status');
+  var sanHintEl = document.getElementById('san-meter-hint');
+  var sanSegs = document.querySelectorAll('#san-meter-bars .san-meter__seg');
+  var xrayBtn = document.getElementById('xray-trigger');
+  var xrayStateEl = document.getElementById('xray-state');
+  var xrayBarEl = document.getElementById('xray-bar');
+
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  /* 10 SAN-mapped First-Person Pixel-Art Iron Lung X-Ray Photographs */
+  var XRAY_BASE = '{{ "xray/iron-lung-stage-" | relURL }}';
+  var STAGE_URLS = [];
+  for (var si = 1; si <= 10; si++) {
+    STAGE_URLS.push(XRAY_BASE + (si < 10 ? '0' : '') + si + '.png');
+  }
+  var STAGE_TAGS = [
+    'S-01 · FAINT EYE',
+    'S-02 · RIB CAGE',
+    'S-03 · DORSAL FIN',
+    'S-04 · TRENCH',
+    'S-05 · TAIL WHIP',
+    'S-06 · THE EYE',
+    'S-07 · STALKER',
+    'S-08 · HULL CRACK',
+    'S-09 · UNHINGED',
+    'S-10 · SWALLOWED!'
+  ];
+
+  // Quietly preload all 10 tiny pixel-art PNGs (~440KB total) so every X-ray snap is instant
+  var preloaded = false;
+  function preloadStages() {
+    if (preloaded) return;
+    preloaded = true;
+    for (var i = 1; i < STAGE_URLS.length; i++) {
+      var im = new Image();
+      im.decoding = 'async';
+      im.src = STAGE_URLS[i];
+    }
+  }
+
+  var PIXEL = 4;
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var clearCanvasTimer = null;
+
+  /* ---------- Theme, Short X-Ray Exposure & Organic SAN State ---------- */
+  var currentTheme = root.dataset.siteTheme === 'geek' ? 'geek' : 'cthulhu';
+  var san = 96;
+  var chaos = 0.04;
+  var noiseLevel = 0;
+  var calmSeconds = 0;
+  var breachHold = 0;
+  var shockTimer = 0;
+  var shockTimeout = null;
+  var signalTag = 'BLIND SEA';
+  var signalHold = 0;
+  var lastUiPush = 0;
+  var rafId = 0;
+  var lastFrame = 0;
+
+  /* Short, tense Iron Lung X-Ray Shutter Timing (~1.75s total reveal) */
+  var xrayExposure = 0;
+  var xrayFlash = 0;
+  var xrayHold = 0;
+  var xrayCooldown = 0;
+  var XRAY_HOLD_SEC = 1.05;
+  var XRAY_DECAY_SEC = 0.72;
+  var XRAY_COOLDOWN_SEC = 0.55;
+
+  /* Behavioral sensors */
+  var avatarHovered = false;
+  var titleHovered = false;
+  var cheatHovered = false;
+  var lastPointerX = 0;
+  var lastPointerY = 0;
+  var lastPointerTime = 0;
+  var pointerVel = 0;
+  var recentSonarTimestamps = [];
+
+  var avatarEl = document.querySelector('.home-hero__avatar');
+  var titleEl = document.querySelector('.home-hero__title');
+  var cheatEl = document.querySelector('.home-hero__actions a[href*="bilibili"]');
+
+  if (avatarEl) {
+    avatarEl.addEventListener('pointerenter', function () { avatarHovered = true; });
+    avatarEl.addEventListener('pointerleave', function () { avatarHovered = false; });
+  }
+  if (titleEl) {
+    titleEl.addEventListener('pointerenter', function () { titleHovered = true; });
+    titleEl.addEventListener('pointerleave', function () { titleHovered = false; });
+  }
+  if (cheatEl) {
+    cheatEl.addEventListener('pointerenter', function () {
+      cheatHovered = true;
+      if (currentTheme === 'cthulhu') {
+        san = Math.max(0, san - 7);
+        noiseLevel = Math.min(1, noiseLevel + 0.35);
+        calmSeconds = 0;
+        setSignal('FORBIDDEN', 1.8);
+        triggerGlitchShock(260, false);
+      }
+    });
+    cheatEl.addEventListener('pointerleave', function () { cheatHovered = false; });
+  }
+
+  var palette = {
+    bloodMurk: [148, 16, 28],
+    bloodDeep: [104, 10, 20],
+    sporeRed: [255, 42, 60],
+    sporeAmber: [245, 158, 11],
+    staticBone: [255, 228, 224]
+  };
+
+  var w = 0;
+  var h = 0;
+  var spores = [];
+  var ripples = [];
+
+  function setSignal(tag, holdSec) {
+    signalTag = tag;
+    signalHold = Math.max(signalHold, holdSec || 1.0);
+  }
+
+  /* Evenly map SAN 0..100 into Stages 1..10 (91-100 -> 1, 81-90 -> 2, ..., 0-10 -> 10) */
+  function getSanStage(val) {
+    var v = Math.max(0, Math.min(100, Math.round(val)));
+    if (v === 0) return 10;
+    return Math.min(10, Math.max(1, 10 - Math.floor((v - 1) / 10)));
+  }
+
+  function getSanTier(val) {
+    if (val >= 72) return 'stable';
+    if (val >= 42) return 'uneasy';
+    if (val >= 16) return 'critical';
+    return 'madness';
+  }
+
+  function formatDepth(m) {
+    var n = Math.round(m);
+    var s = String(n);
+    return s.length > 3 ? (s.slice(0, -3) + ',' + s.slice(-3) + 'M') : (s + 'M');
+  }
+
+  function syncXrayUI() {
+    var smoothVis = xrayExposure * xrayExposure * (3 - 2 * xrayExposure);
+    if (backdrop) {
+      backdrop.style.setProperty('--xray-vis', smoothVis.toFixed(3));
+      backdrop.style.setProperty('--xray-flash', xrayFlash.toFixed(3));
+    }
+    if (xrayBtn) {
+      if (xrayExposure > 0.04) xrayBtn.classList.add('is-exposed');
+      else xrayBtn.classList.remove('is-exposed');
+      if (xrayCooldown > 0) xrayBtn.classList.add('is-charging');
+      else xrayBtn.classList.remove('is-charging');
+    }
+    if (xrayStateEl) {
+      if (xrayCooldown > 0) xrayStateEl.textContent = 'CHRG';
+      else if (xrayExposure > 0.08) xrayStateEl.textContent = 'LIVE';
+      else xrayStateEl.textContent = 'READY';
+    }
+    if (xrayBarEl) {
+      xrayBarEl.style.transform = 'scaleX(' + (xrayExposure > 0.01 ? xrayExposure : 0).toFixed(3) + ')';
+    }
+  }
+
+  function syncSanUI(depthMeters) {
+    var rounded = Math.max(0, Math.min(100, Math.round(san)));
+    chaos = (100 - rounded) / 100;
+    var tier = getSanTier(rounded);
+    root.dataset.sanTier = tier;
+    root.style.setProperty('--san-chaos', chaos.toFixed(3));
+
+    if (sanValEl) sanValEl.textContent = (rounded < 10 ? '0' : '') + rounded + '%';
+    if (sanStatusEl) {
+      if (tier === 'stable') sanStatusEl.textContent = 'NOMINAL';
+      else if (tier === 'uneasy') sanStatusEl.textContent = 'TREMOR';
+      else if (tier === 'critical') sanStatusEl.textContent = 'FRACTURE';
+      else sanStatusEl.textContent = rounded === 0 ? 'BREACH' : 'MADNESS';
+    }
+    if (sanHintEl) {
+      sanHintEl.textContent = formatDepth(depthMeters || 3820) + ' · ' + signalTag;
+    }
+
+    var litCount = Math.ceil(rounded / 10);
+    for (var i = 0; i < sanSegs.length; i++) {
+      if (i < litCount) sanSegs[i].classList.add('is-on');
+      else sanSegs[i].classList.remove('is-on');
+      if (i === litCount - 1 && rounded > 0 && rounded < 100) sanSegs[i].classList.add('is-edge');
+      else sanSegs[i].classList.remove('is-edge');
+    }
+  }
+
+  function triggerGlitchShock(durationMs, spawnSonar) {
+    if (currentTheme !== 'cthulhu') return;
+    shockTimer = Math.max(shockTimer, durationMs / 1000);
+    root.classList.add('is-san-shock');
+    clearTimeout(shockTimeout);
+    shockTimeout = setTimeout(function () {
+      root.classList.remove('is-san-shock');
+    }, durationMs);
+
+    if (spawnSonar && w > 0 && h > 0) {
+      var sx = Math.round(w * (0.25 + Math.random() * 0.5));
+      var sy = Math.round(h * (0.28 + Math.random() * 0.44));
+      spawnRipple(sx, sy, true);
+    }
+  }
+
+  function triggerXray() {
+    if (currentTheme !== 'cthulhu') return;
+    if (xrayCooldown > 0) return;
+
+    preloadStages();
+
+    // Capture the exact stage corresponding to current SAN (91-100 -> Stage 1, ..., 0-10 -> Stage 10)
+    var stage = getSanStage(san);
+    if (xrayPhoto) {
+      xrayPhoto.src = STAGE_URLS[stage - 1];
+    }
+    if (xrayStage) {
+      xrayStage.dataset.stage = String(stage);
+      xrayStage.classList.remove('is-snapping');
+      void xrayStage.offsetWidth;
+      xrayStage.classList.add('is-snapping');
+    }
+
+    if (reducedMotion) {
+      xrayExposure = xrayExposure > 0.5 ? 0 : 1;
+      xrayFlash = 0;
+      syncXrayUI();
+      render(performance.now(), 0);
+      return;
+    }
+
+    xrayExposure = 1;
+    xrayFlash = 1;
+    xrayHold = XRAY_HOLD_SEC;
+    xrayCooldown = XRAY_COOLDOWN_SEC;
+
+    // Each X-ray snap naturally drains ~10% SAN (bringing the flesh-and-bone fish 1 stage closer!)
+    calmSeconds = 0;
+    noiseLevel = Math.min(1, noiseLevel + 0.28 + (stage >= 8 ? 0.22 : 0));
+    san = Math.max(0, san - 10);
+    setSignal(STAGE_TAGS[stage - 1], 1.8);
+
+    var shockMs = stage >= 9 ? 540 : (stage >= 7 ? 320 : 200);
+    triggerGlitchShock(shockMs, false);
+
+    if (w > 0 && h > 0) {
+      spawnRipple(Math.round(w * 0.5), Math.round(h * 0.5), stage >= 7);
+    }
+
+    syncXrayUI();
+    syncSanUI(3680 + stage * 135 + chaos * 240);
+  }
+
+  if (xrayBtn) {
+    xrayBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      triggerXray();
+    });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (currentTheme !== 'cthulhu') return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || (e.target && e.target.isContentEditable)) return;
+    if (e.key === 'x' || e.key === 'X') {
+      triggerXray();
+    }
+  });
+
+  function updateXrayState(dt) {
+    if (xrayCooldown > 0) xrayCooldown = Math.max(0, xrayCooldown - dt);
+    if (xrayFlash > 0) xrayFlash = Math.max(0, xrayFlash - dt * 4.4);
+
+    if (xrayHold > 0) {
+      xrayHold = Math.max(0, xrayHold - dt);
+      xrayExposure = 1;
+    } else if (xrayExposure > 0) {
+      xrayExposure = Math.max(0, xrayExposure - dt / XRAY_DECAY_SEC);
+    }
+    syncXrayUI();
+  }
+
+  function updateSanSimulation(dt, t) {
+    var tide = 0.5 + 0.34 * Math.sin(t * 0.22) + 0.16 * Math.sin(t * 0.49 + 1.4);
+    var depthMeters = 3420 + tide * 1160 + chaos * 420 + noiseLevel * 180;
+
+    noiseLevel = Math.max(0, noiseLevel - dt * 0.24);
+    pointerVel = Math.max(0, pointerVel - dt * 3.8);
+    if (signalHold > 0) signalHold = Math.max(0, signalHold - dt);
+
+    var drain = 0;
+    var activeCause = null;
+
+    if (avatarHovered || titleHovered) {
+      drain += 3.6;
+      activeCause = 'ABYSS STARE';
+    }
+    if (cheatHovered) {
+      drain += 5.5;
+      activeCause = 'FORBIDDEN';
+    }
+    if (pointerVel > 1.35) {
+      var panic = Math.min(1, (pointerVel - 1.35) / 2.6);
+      noiseLevel = Math.min(1, noiseLevel + panic * dt * 1.4);
+      drain += panic * 11.5;
+      activeCause = 'HULL NOISE';
+    }
+    if (noiseLevel > 0.52) {
+      drain += (noiseLevel - 0.52) * 9.0;
+      if (!activeCause) activeCause = 'SONAR ECHO';
+    }
+
+    var tidalTarget = 100 - Math.round(tide * 10);
+    if (tide > 0.80 && san > tidalTarget) {
+      drain += (tide - 0.80) * 4.5;
+      if (!activeCause && signalHold <= 0) activeCause = 'DEEP TIDE';
+    }
+
+    if (breachHold > 0) {
+      breachHold -= dt;
+      san = 0;
+      signalTag = 'HULL BREACH';
+    } else if (drain > 0.25) {
+      calmSeconds = 0;
+      var prevSan = san;
+      san = Math.max(0, san - drain * dt);
+      if (activeCause && signalHold <= 0) setSignal(activeCause, 0.9);
+
+      if (prevSan >= 42 && san < 42) triggerGlitchShock(340, true);
+      if (prevSan >= 16 && san < 16) triggerGlitchShock(520, true);
+      if (prevSan > 0 && san === 0) {
+        breachHold = 3.2;
+        triggerGlitchShock(1100, true);
+      }
+    } else {
+      calmSeconds += dt;
+      // Gentle submarine-silence recovery only after 4.2s of stillness so players can easily observe lower-SAN stages
+      if (calmSeconds > 4.2) {
+        var recoverRate = san < 20 ? 3.2 : 2.2;
+        if (san < tidalTarget) {
+          san = Math.min(tidalTarget, san + recoverRate * dt);
+        } else if (san > tidalTarget + 1.5) {
+          san = Math.max(tidalTarget, san - 0.8 * dt);
+        }
+        if (signalHold <= 0) {
+          if (xrayExposure > 0.15) signalTag = 'EXPOSED';
+          else signalTag = san < tidalTarget - 2 ? 'RECOVERING' : (tide > 0.74 ? 'DEEP TIDE' : 'BLIND SEA');
+        }
+      } else if (signalHold <= 0) {
+        signalTag = xrayExposure > 0.15 ? 'EXPOSED' : 'BLIND SEA';
+      }
+    }
+
+    if (t - lastUiPush > 0.16) {
+      lastUiPush = t;
+      syncSanUI(depthMeters);
+    }
+  }
+
+  /* ---------- Blood-Sea Sediment & X-Ray Radiograph Grain Canvas ---------- */
+  function buildSpores() {
+    spores = [];
+    var count = window.innerWidth < 680 ? 22 : 34;
+    for (var i = 0; i < count; i++) {
+      spores.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vy: 0.04 + Math.random() * 0.10,
+        driftAmp: 0.06 + Math.random() * 0.14,
+        driftFreq: 0.3 + Math.random() * 0.7,
+        phase: Math.random() * Math.PI * 2,
+        size: Math.random() < 0.8 ? 1 : 2,
+        alphaBase: 0.16 + Math.random() * 0.28
+      });
+    }
+  }
+
+  function resize() {
+    w = Math.max(80, Math.ceil(window.innerWidth / PIXEL));
+    h = Math.max(80, Math.ceil(window.innerHeight / PIXEL));
+    canvas.width = w;
+    canvas.height = h;
+    ctx.imageSmoothingEnabled = false;
+    buildSpores();
+  }
+
+  function updateAndDrawSpores(dt, t, revealAlpha) {
+    var riseBoost = 1 + chaos * 0.8;
+    for (var i = 0; i < spores.length; i++) {
+      var sp = spores[i];
+      if (!reducedMotion) {
+        sp.y -= sp.vy * riseBoost * (dt * 60);
+        sp.x += Math.sin(t * sp.driftFreq + sp.phase) * sp.driftAmp * (dt * 60);
+        if (sp.y < -4) {
+          sp.y = h + 2;
+          sp.x = Math.random() * w;
+        }
+        if (sp.x < -4) sp.x = w + 2;
+        if (sp.x > w + 4) sp.x = -2;
+      }
+
+      var twinkle = 0.55 + 0.45 * Math.sin(t * 1.6 + sp.phase);
+      var rgb = revealAlpha > 0.25 && i % 3 === 0 ? palette.staticBone : (i % 2 === 0 ? palette.bloodMurk : palette.bloodDeep);
+      var alpha = sp.alphaBase * twinkle * (0.38 + revealAlpha * 0.55);
+      ctx.fillStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + alpha.toFixed(3) + ')';
+      ctx.fillRect(Math.round(sp.x), Math.round(sp.y), sp.size, sp.size);
+    }
+  }
+
+  function drawRadiographNoise(revealAlpha) {
+    if (reducedMotion) return;
+    var intensity = revealAlpha * 0.55 + xrayFlash * 0.85 + (shockTimer > 0 ? 0.55 : 0) + (chaos > 0.35 ? chaos * 0.45 : 0);
+    if (intensity < 0.12) return;
+
+    var streaks = Math.floor(intensity * 10);
+    for (var s = 0; s < streaks; s++) {
+      if (Math.random() > 0.58) continue;
+      var sy = Math.floor(Math.random() * h);
+      var sx = Math.floor(Math.random() * w * 0.72);
+      var sw = 8 + Math.floor(Math.random() * (w * 0.30 * intensity));
+      var useBone = (revealAlpha > 0.2 && Math.random() < 0.55) || xrayFlash > 0.2;
+      var rgb = useBone ? palette.staticBone : palette.sporeRed;
+      ctx.fillStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + (0.10 + Math.random() * 0.22 * intensity).toFixed(3) + ')';
+      ctx.fillRect(sx, sy, sw, 1);
+    }
+
+    var specks = Math.floor(intensity * 42);
+    for (var k = 0; k < specks; k++) {
+      var px = Math.floor(Math.random() * w);
+      var py = Math.floor(Math.random() * h);
+      var sRgb = Math.random() < 0.55 ? palette.staticBone : palette.sporeRed;
+      ctx.fillStyle = 'rgba(' + sRgb[0] + ',' + sRgb[1] + ',' + sRgb[2] + ',' + (0.14 + Math.random() * 0.28 * intensity).toFixed(3) + ')';
+      ctx.fillRect(px, py, 1, 1);
+    }
+  }
+
+  function drawPixelRing(cx, cy, radius, color) {
+    var x = Math.round(radius);
+    var y = 0;
+    var err = 1 - x;
+    ctx.fillStyle = color;
+    while (x >= y) {
+      ctx.fillRect(cx + x, cy + y, 1, 1);
+      ctx.fillRect(cx + y, cy + x, 1, 1);
+      ctx.fillRect(cx - y, cy + x, 1, 1);
+      ctx.fillRect(cx - x, cy + y, 1, 1);
+      ctx.fillRect(cx - x, cy - y, 1, 1);
+      ctx.fillRect(cx - y, cy - x, 1, 1);
+      ctx.fillRect(cx + y, cy - x, 1, 1);
+      ctx.fillRect(cx + x, cy - y, 1, 1);
+      y++;
+      if (err < 0) {
+        err += 2 * y + 1;
+      } else {
+        x--;
+        err += 2 * (y - x + 1);
+      }
+    }
+  }
+
+  function spawnRipple(rx, ry, heavy) {
+    var sparks = [];
+    var count = heavy ? 8 : 5;
+    for (var k = 0; k < count; k++) {
+      sparks.push({
+        ang: (Math.PI * 2 * k) / count + (Math.random() - 0.5) * 0.45,
+        speed: (heavy ? 20 : 14) + Math.random() * 14
+      });
+    }
+    ripples.push({
+      x: rx,
+      y: ry,
+      age: 0,
+      life: heavy ? 0.75 : 0.65,
+      maxR: heavy ? 32 : 22,
+      sparks: sparks
+    });
+    if (ripples.length > 6) ripples.shift();
+  }
+
+  function updateAndDrawRipples(dt) {
+    for (var i = ripples.length - 1; i >= 0; i--) {
+      var rp = ripples[i];
+      rp.age += dt;
+      if (rp.age >= rp.life) {
+        ripples.splice(i, 1);
+        continue;
+      }
+      var p = rp.age / rp.life;
+      var alpha = (1 - p) * 0.68;
+      var radius = 2 + p * rp.maxR;
+      var rgb = xrayFlash > 0.2 ? palette.staticBone : palette.sporeRed;
+      drawPixelRing(rp.x, rp.y, radius, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + alpha.toFixed(3) + ')');
+
+      var aRgb = palette.sporeAmber;
+      ctx.fillStyle = 'rgba(' + aRgb[0] + ',' + aRgb[1] + ',' + aRgb[2] + ',' + ((1 - p) * 0.8).toFixed(3) + ')';
+      for (var k = 0; k < rp.sparks.length; k++) {
+        var sk = rp.sparks[k];
+        var sx = Math.round(rp.x + Math.cos(sk.ang) * sk.speed * rp.age);
+        var sy = Math.round(rp.y + Math.sin(sk.ang) * sk.speed * rp.age);
+        ctx.fillRect(sx, sy, 1, 1);
+      }
+    }
+  }
+
+  function render(now, dt) {
+    var t = now * 0.001;
+    if (shockTimer > 0) shockTimer = Math.max(0, shockTimer - dt);
+
+    if (!reducedMotion && dt > 0) {
+      updateXrayState(dt);
+      updateSanSimulation(dt, t);
+    }
+
+    var revealAlpha = xrayExposure * xrayExposure * (3 - 2 * xrayExposure);
+
+    ctx.clearRect(0, 0, w, h);
+    updateAndDrawSpores(dt, t, revealAlpha);
+    drawRadiographNoise(revealAlpha);
+    updateAndDrawRipples(dt);
+  }
+
+  function loop(now) {
+    if (currentTheme !== 'cthulhu') {
+      rafId = 0;
+      return;
+    }
+    rafId = requestAnimationFrame(loop);
+    if (document.hidden) return;
+    var dt = Math.min(0.05, (now - (lastFrame || now)) * 0.001 || 0.016);
+    lastFrame = now;
+    render(now, dt);
+  }
+
+  function applyHomeTheme(theme) {
+    currentTheme = theme === 'geek' ? 'geek' : 'cthulhu';
+    clearTimeout(clearCanvasTimer);
+    if (currentTheme === 'geek') {
+      root.classList.remove('is-san-shock');
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      clearCanvasTimer = setTimeout(function () {
+        if (currentTheme === 'geek') ctx.clearRect(0, 0, w, h);
+      }, 340);
+    } else {
+      resize();
+      preloadStages();
+      syncXrayUI();
+      syncSanUI(3820);
+      if (reducedMotion) {
+        render(1200, 0);
+      } else if (!rafId) {
+        lastFrame = performance.now();
+        rafId = requestAnimationFrame(loop);
+      }
+    }
+  }
+
+  window.addEventListener('vnccer:theme-change', function (e) {
+    applyHomeTheme(e && e.detail ? e.detail.theme : root.dataset.siteTheme);
+  });
+
+  window.addEventListener('pointermove', function (e) {
+    var now = performance.now();
+    if (lastPointerTime > 0) {
+      var dtMs = Math.max(8, now - lastPointerTime);
+      var distPx = Math.hypot(e.clientX - lastPointerX, e.clientY - lastPointerY);
+      var instantVel = distPx / dtMs;
+      pointerVel = pointerVel * 0.72 + instantVel * 0.28;
+    }
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
+    lastPointerTime = now;
+  }, { passive: true });
+
+  window.addEventListener('pointerdown', function (e) {
+    if (currentTheme !== 'cthulhu') return;
+    if (e.target && e.target.closest && e.target.closest('.site-top-dock, .abyss-hud, a, button')) return;
+
+    var now = performance.now();
+    recentSonarTimestamps.push(now);
+    while (recentSonarTimestamps.length && now - recentSonarTimestamps[0] > 3200) {
+      recentSonarTimestamps.shift();
+    }
+
+    var rapidCount = recentSonarTimestamps.length;
+    var heavy = rapidCount >= 3;
+    spawnRipple(Math.round(e.clientX / PIXEL), Math.round(e.clientY / PIXEL), heavy);
+
+    calmSeconds = 0;
+    noiseLevel = Math.min(1, noiseLevel + (heavy ? 0.42 : 0.26));
+    san = Math.max(0, san - (heavy ? 11 : 5));
+    setSignal(heavy ? 'SONAR ALERT' : 'SONAR ECHO', 1.6);
+
+    if (heavy || san < 40) {
+      triggerGlitchShock(heavy ? 460 : 220, false);
+    }
+    syncSanUI(3820 + chaos * 950 + noiseLevel * 220);
+  }, { passive: true });
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) lastFrame = performance.now();
+  });
+
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      if (currentTheme !== 'cthulhu') return;
+      resize();
+      if (reducedMotion) render(1200, 0);
+    }, 150);
+  }, { passive: true });
+
+  applyHomeTheme(currentTheme);
+})();
+</script>

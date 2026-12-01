@@ -1,66 +1,107 @@
 {{- $currentPage := . -}}
-{{- with site.GetPage "/navigation" -}}
-{{- $navPages := .Pages.ByWeight -}}
-{{- $icons := dict
-  "网安" "🛡️"
-  "论文" "📄"
-  "工作" "💼"
-  "Function" "🧰"
-  "AI" "🤖"
-  "Life" "🎮"
-  "论坛" "💬"
-  "机场" "✈️"
--}}
-{{- $inPortal := hasPrefix $currentPage.RelPermalink .RelPermalink -}}
+{{- if .IsHome -}}
+{{- partial "docs/cthulhu-home" . -}}
+{{- else -}}
+<div class="iron-inner-atmosphere" aria-hidden="true"></div>
+{{- end -}}
 
-<div class="portal-dock{{ if $inPortal }} portal-dock--active{{ end }}" id="portal-dock">
-  <a href="{{ .RelPermalink }}" class="portal-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="portal-dropdown">
-    <svg class="portal-trigger__icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="10"></circle>
-      <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
-    </svg>
-    <span class="portal-trigger__label">导航门户</span>
-    <svg class="portal-trigger__chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polyline points="6 9 12 15 18 9"></polyline>
-    </svg>
-  </a>
+<div class="site-top-dock" id="site-top-dock">
+  <button
+    type="button"
+    class="theme-orb"
+    id="site-theme-orb"
+    aria-label="切换视觉主题"
+    aria-pressed="true"
+  >
+    <span class="theme-orb__led" aria-hidden="true"></span>
+  </button>
 
-  <div class="portal-dropdown" id="portal-dropdown" role="menu">
-    <div class="portal-dropdown__head">
-      <a class="portal-dropdown__all" href="{{ .RelPermalink }}">全部总览 ↗</a>
-    </div>
-    <div class="portal-dropdown__grid">
-      {{- range $idx, $p := $navPages -}}
-      {{- $items := index hugo.Data.nav $p.Title -}}
-      {{- $count := 0 -}}
-      {{- if $items -}}{{- $count = len $items -}}{{- end -}}
-      {{- $icon := index $icons $p.Title | default "🧭" -}}
-      {{- $isCurrent := eq $currentPage.RelPermalink $p.RelPermalink -}}
-      <a
-        href="{{ $p.RelPermalink }}"
-        role="menuitem"
-        class="portal-item{{ if $isCurrent }} portal-item--active{{ end }}"
-        style="--portal-delay: {{ mul $idx 24 }}ms;"
-      >
-        <span class="portal-item__icon" aria-hidden="true">{{ $icon }}</span>
-        <span class="portal-item__name">{{ $p.Title }}</span>
-        {{- if gt $count 0 -}}
-        <span class="portal-item__count">{{ $count }}</span>
+  {{- with site.GetPage "/navigation" -}}
+  {{- $navPages := .Pages.ByWeight -}}
+  {{- $icons := dict
+    "网安" "🛡️"
+    "论文" "📄"
+    "工作" "💼"
+    "Function" "🧰"
+    "AI" "🤖"
+    "Life" "🎮"
+    "论坛" "💬"
+    "机场" "✈️"
+  -}}
+  {{- $inPortal := hasPrefix $currentPage.RelPermalink .RelPermalink -}}
+
+  <div class="portal-dock{{ if $inPortal }} portal-dock--active{{ end }}" id="portal-dock">
+    <a href="{{ .RelPermalink }}" class="portal-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="portal-dropdown">
+      <svg class="portal-trigger__icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+      </svg>
+      <span class="portal-trigger__label">导航门户</span>
+      <svg class="portal-trigger__chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    </a>
+
+    <div class="portal-dropdown" id="portal-dropdown" role="menu">
+      <div class="portal-dropdown__head">
+        <a class="portal-dropdown__all" href="{{ .RelPermalink }}">全部总览 ↗</a>
+      </div>
+      <div class="portal-dropdown__grid">
+        {{- range $idx, $p := $navPages -}}
+        {{- $items := index hugo.Data.nav $p.Title -}}
+        {{- $count := 0 -}}
+        {{- if $items -}}{{- $count = len $items -}}{{- end -}}
+        {{- $icon := index $icons $p.Title | default "🧭" -}}
+        {{- $isCurrent := eq $currentPage.RelPermalink $p.RelPermalink -}}
+        <a
+          href="{{ $p.RelPermalink }}"
+          role="menuitem"
+          class="portal-item{{ if $isCurrent }} portal-item--active{{ end }}"
+          style="--portal-delay: {{ mul $idx 24 }}ms;"
+        >
+          <span class="portal-item__icon" aria-hidden="true">{{ $icon }}</span>
+          <span class="portal-item__name">{{ $p.Title }}</span>
+          {{- if gt $count 0 -}}
+          <span class="portal-item__count">{{ $count }}</span>
+          {{- end -}}
+        </a>
         {{- end -}}
-      </a>
-      {{- end -}}
+      </div>
     </div>
   </div>
+  {{- end -}}
 </div>
 
 <script>
 (function () {
+  var root = document.documentElement;
+  var orb = document.getElementById('site-theme-orb');
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  var STORAGE_KEY = 'vnccer-site-theme';
+
+  function syncThemeOrb(theme) {
+    var t = theme === 'geek' ? 'geek' : 'cthulhu';
+    root.dataset.siteTheme = t;
+    if (orb) orb.setAttribute('aria-pressed', t === 'cthulhu' ? 'true' : 'false');
+    if (themeMeta) themeMeta.setAttribute('content', t === 'cthulhu' ? '#080305' : '#090d16');
+  }
+
+  syncThemeOrb(root.dataset.siteTheme || 'cthulhu');
+
+  if (orb) {
+    orb.addEventListener('click', function () {
+      var next = root.dataset.siteTheme === 'geek' ? 'cthulhu' : 'geek';
+      syncThemeOrb(next);
+      try { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
+      window.dispatchEvent(new CustomEvent('vnccer:theme-change', { detail: { theme: next } }));
+    });
+  }
+
   var dock = document.getElementById('portal-dock');
   if (!dock) return;
   var trigger = dock.querySelector('.portal-trigger');
   if (!trigger) return;
 
-  // On touch devices, first tap toggles the dropdown instead of navigating away immediately
   trigger.addEventListener('click', function (e) {
     if (window.matchMedia('(hover: none)').matches && !dock.classList.contains('is-open')) {
       e.preventDefault();
@@ -85,4 +126,3 @@
   });
 })();
 </script>
-{{- end -}}

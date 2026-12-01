@@ -13,7 +13,7 @@
   <a href="{{ .url }}" target="_blank" rel="noopener noreferrer" class="nav-card">
     <div class="nav-icon{{ if not $hasIcon }} nav-icon--fallback{{ end }}">
       {{- if $hasIcon -}}
-        <img src="{{ $img | relURL }}" alt="{{ .name }}" loading="lazy" />
+        <img src="{{ $img | relURL }}" alt="{{ .name }}" width="32" height="32" loading="lazy" decoding="async" />
       {{- else -}}
         <span class="nav-icon-text" aria-hidden="true">{{ $monogram }}</span>
       {{- end -}}

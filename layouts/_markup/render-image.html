@@ -1,0 +1,42 @@
+{{- $destination := .Destination -}}
+{{- $url := urls.Parse .Destination -}}
+{{- $isRemote := $url.IsAbs -}}
+{{- $isFragment := strings.HasPrefix .Destination "#" -}}
+{{- $img := false -}}
+
+{{- if and (not $isRemote) (not $isFragment) -}}
+  {{- $path := strings.TrimPrefix "./" $url.Path -}}
+  {{- $path = strings.TrimPrefix "/assets/" $path -}}
+  {{- with (.Page.Resources.Get $path) -}}
+    {{- $img = . -}}
+  {{- else with (resources.Get $path) -}}
+    {{- $img = . -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if $img -}}
+  {{- $subType := lower $img.MediaType.SubType -}}
+  {{- if in (slice "png" "jpeg" "jpg") $subType -}}
+    {{- $webp := false -}}
+    {{- if gt $img.Width 1600 -}}
+      {{- $webp = $img.Resize "1600x webp q85" -}}
+    {{- else -}}
+      {{- $webp = $img.Process "webp q85" -}}
+    {{- end -}}
+    {{- $out := $img -}}
+    {{- if lt (len $webp.Content) (len $img.Content) -}}
+      {{- $out = $webp -}}
+    {{- end -}}
+    <img src="{{ $out.RelPermalink }}" alt="{{ .Text }}" width="{{ $out.Width }}" height="{{ $out.Height }}" loading="lazy" decoding="async"{{ with .Title }} title="{{ . }}"{{ end }} />
+  {{- else if eq $subType "webp" -}}
+    <img src="{{ $img.RelPermalink }}" alt="{{ .Text }}" width="{{ $img.Width }}" height="{{ $img.Height }}" loading="lazy" decoding="async"{{ with .Title }} title="{{ . }}"{{ end }} />
+  {{- else -}}
+    <img src="{{ $img.RelPermalink }}" alt="{{ .Text }}" loading="lazy" decoding="async"{{ with .Title }} title="{{ . }}"{{ end }} />
+  {{- end -}}
+{{- else -}}
+  {{- if .Page.Site.Params.BookPortableLinks -}}
+    {{- $destination = partial "docs/links/portable-image" . -}}
+  {{- end -}}
+  <img src="{{ $destination | safeURL }}" alt="{{ .Text }}" loading="lazy" decoding="async"{{ with .Title }} title="{{ . }}"{{ end }} />
+{{- end -}}
+{{- /**/ -}}

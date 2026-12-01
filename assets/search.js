@@ -26,11 +26,32 @@
   }
 
   let initPromise = null;
+  let searchTimer = null;
+  let isComposing = false;
 
   input.addEventListener('focus', init);
-  input.addEventListener('input', search);
-  input.addEventListener('keyup', search);
+  input.addEventListener('compositionstart', function () {
+    isComposing = true;
+  });
+  input.addEventListener('compositionend', function () {
+    isComposing = false;
+    scheduleSearch();
+  });
+  input.addEventListener('input', function () {
+    if (!isComposing) {
+      scheduleSearch();
+    }
+  });
   document.addEventListener('keydown', focusSearchFieldOnKeyDown);
+
+  function scheduleSearch() {
+    clearTimeout(searchTimer);
+    if (!input.value.trim()) {
+      results.textContent = '';
+      return;
+    }
+    searchTimer = setTimeout(search, 120);
+  }
 
   function focusSearchFieldOnKeyDown(event) {
     if (event.ctrlKey || event.metaKey || event.altKey) {
@@ -68,12 +89,9 @@
   }
 
   function search() {
-    while (results.firstChild) {
-      results.removeChild(results.firstChild);
-    }
-
     const query = input.value.trim();
     if (!query) {
+      results.textContent = '';
       return;
     }
 
@@ -83,6 +101,7 @@
     }
 
     const searchHits = window.bookSearchIndex.search(query).slice(0, 10);
+    const fragment = document.createDocumentFragment();
     searchHits.forEach(function (page) {
       const li = document.createElement('li');
       const a = document.createElement('a');
@@ -94,7 +113,9 @@
 
       li.appendChild(a);
       li.appendChild(small);
-      results.appendChild(li);
+      fragment.appendChild(li);
     });
+    results.textContent = '';
+    results.appendChild(fragment);
   }
 })();
