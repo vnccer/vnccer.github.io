@@ -613,21 +613,23 @@ kbd,
 .cthulhu-backdrop,
 .iron-inner-atmosphere,
 .abyss-hud {
-  opacity: 1;
-  visibility: visible;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
   transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), visibility 320ms;
   will-change: opacity;
 }
 
-html[data-site-theme="geek"] {
+html[data-site-theme="cthulhu"] {
   .cthulhu-backdrop,
   .iron-inner-atmosphere,
   .abyss-hud {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
+    opacity: 1;
+    visibility: visible;
   }
+}
 
+html[data-site-theme="geek"] {
   body.book-kind-home {
     .home-hero__avatar {
       animation: hero-reveal-geek 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -661,7 +663,7 @@ body.book-kind-home {
 }
 
 /* Global Iron Lung Blood-Red Pixel Palette (Homepage + All Docs / Inner Pages) */
-html:not([data-site-theme="geek"]) body {
+html[data-site-theme="cthulhu"] body {
   --body-background: #080305;
   --body-font-color: #f0dce0;
   --color-link: #ff2a3c;
@@ -729,7 +731,7 @@ html:not([data-site-theme="geek"]) body {
 }
 
 /* Homepage Enhanced Blood-Ocean Backdrop & Hero Animations */
-html:not([data-site-theme="geek"]) body.book-kind-home {
+html[data-site-theme="cthulhu"] body.book-kind-home {
   background-image:
     radial-gradient(ellipse 68% 58% at 50% 44%, rgba(185, 22, 38, 0.22) 0%, rgba(105, 10, 20, 0.1) 40%, transparent 74%),
     radial-gradient(ellipse 88% 44% at 50% 106%, rgba(220, 38, 38, 0.24) 0%, rgba(120, 12, 22, 0.14) 36%, transparent 72%),
@@ -1914,21 +1916,21 @@ html[data-san-tier="madness"] .san-meter__status {
   width: 10px;
   height: 10px;
   border-radius: 0;
-  background: #ff2a3c;
-  box-shadow:
-    inset 2px 2px 0 0 rgba(255, 220, 224, 0.55),
-    0 0 8px 2px rgba(255, 42, 60, 0.75),
-    0 0 18px 4px rgba(220, 20, 38, 0.45);
-  animation: orb-breathe-red 2.8s ease-in-out infinite;
-}
-
-html[data-site-theme="geek"] .theme-orb__led {
   background: #00e5ff;
   box-shadow:
     inset 2px 2px 0 0 rgba(230, 252, 255, 0.68),
     0 0 8px 2px rgba(0, 229, 255, 0.78),
     0 0 18px 4px rgba(0, 148, 255, 0.45);
   animation: orb-breathe-blue 2.8s ease-in-out infinite;
+}
+
+html[data-site-theme="cthulhu"] .theme-orb__led {
+  background: #ff2a3c;
+  box-shadow:
+    inset 2px 2px 0 0 rgba(255, 220, 224, 0.55),
+    0 0 8px 2px rgba(255, 42, 60, 0.75),
+    0 0 18px 4px rgba(220, 20, 38, 0.45);
+  animation: orb-breathe-red 2.8s ease-in-out infinite;
 }
 
 @keyframes orb-breathe-red {

@@ -11,7 +11,7 @@
     class="theme-orb"
     id="site-theme-orb"
     aria-label="切换视觉主题"
-    aria-pressed="true"
+    aria-pressed="false"
   >
     <span class="theme-orb__led" aria-hidden="true"></span>
   </button>
@@ -80,17 +80,17 @@
   var STORAGE_KEY = 'vnccer-site-theme';
 
   function syncThemeOrb(theme) {
-    var t = theme === 'geek' ? 'geek' : 'cthulhu';
+    var t = theme === 'cthulhu' ? 'cthulhu' : 'geek';
     root.dataset.siteTheme = t;
     if (orb) orb.setAttribute('aria-pressed', t === 'cthulhu' ? 'true' : 'false');
     if (themeMeta) themeMeta.setAttribute('content', t === 'cthulhu' ? '#080305' : '#090d16');
   }
 
-  syncThemeOrb(root.dataset.siteTheme || 'cthulhu');
+  syncThemeOrb(root.dataset.siteTheme || 'geek');
 
   if (orb) {
     orb.addEventListener('click', function () {
-      var next = root.dataset.siteTheme === 'geek' ? 'cthulhu' : 'geek';
+      var next = root.dataset.siteTheme === 'cthulhu' ? 'geek' : 'cthulhu';
       syncThemeOrb(next);
       try { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
       window.dispatchEvent(new CustomEvent('vnccer:theme-change', { detail: { theme: next } }));

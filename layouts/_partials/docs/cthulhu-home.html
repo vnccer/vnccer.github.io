@@ -129,7 +129,7 @@
   var clearCanvasTimer = null;
 
   /* ---------- Theme, Short X-Ray Exposure & Organic SAN State ---------- */
-  var currentTheme = root.dataset.siteTheme === 'geek' ? 'geek' : 'cthulhu';
+  var currentTheme = root.dataset.siteTheme === 'cthulhu' ? 'cthulhu' : 'geek';
   var san = 96;
   var chaos = 0.04;
   var noiseLevel = 0;
@@ -622,7 +622,7 @@
   }
 
   function applyHomeTheme(theme) {
-    currentTheme = theme === 'geek' ? 'geek' : 'cthulhu';
+    currentTheme = theme === 'cthulhu' ? 'cthulhu' : 'geek';
     clearTimeout(clearCanvasTimer);
     if (currentTheme === 'geek') {
       root.classList.remove('is-san-shock');

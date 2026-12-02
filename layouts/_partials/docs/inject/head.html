@@ -1,5 +1,5 @@
-<meta name="theme-color" content="#080305">
-<script>(function(){try{var m=localStorage.getItem('vnccer-site-theme')||localStorage.getItem('vnccer-home-mode');var t=(m==='geek'||m==='cthulhu')?m:'cthulhu';var r=document.documentElement;r.dataset.siteTheme=t;r.dataset.sanTier='stable';r.style.setProperty('--san-chaos','0');var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',t==='cthulhu'?'#080305':'#090d16');}catch(e){document.documentElement.dataset.siteTheme='cthulhu';}})();</script>
+<meta name="theme-color" content="#090d16">
+<script>(function(){try{var m=localStorage.getItem('vnccer-site-theme')||localStorage.getItem('vnccer-home-mode');var t=(m==='geek'||m==='cthulhu')?m:'geek';var r=document.documentElement;r.dataset.siteTheme=t;r.dataset.sanTier='stable';r.style.setProperty('--san-chaos','0');var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',t==='cthulhu'?'#080305':'#090d16');}catch(e){document.documentElement.dataset.siteTheme='geek';}})();</script>
 {{- /* Force content render so passthrough render hook accurately sets hasMath */ -}}
 {{- $noop := .WordCount -}}
 {{- if or .Params.math (.Page.Store.Get "hasMath") -}}
