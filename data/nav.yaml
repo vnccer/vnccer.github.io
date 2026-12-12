@@ -10,16 +10,6 @@
     url: "https://www.hackthebox.com/"
     img: "/nav/hackthebox.ico"
 
-  - name: "vulhub"
-    desc: "基于Docker的漏洞环境集合"
-    url: "https://vulhub.org/zh"
-    img: "/nav/vulhub.ico"
-
-  - name: "xctf"
-    desc: ""
-    url: "https://adworld.xctf.org.cn"
-    img: "/nav/xctf.ico"
-
   - name: "CTFSHOW"
     desc: ""
     url: "https://ctf.show/"
@@ -34,16 +24,6 @@
     desc: "OWASP十大安全风险"
     url: "https://owasp.org/www-project-top-ten/"
     img: "/nav/owasp.ico"
-
-  - name: "Abuse.ch"
-    desc: "恶意软件分析与情报共享平台"
-    url: "https://bazaar.abuse.ch/"
-    img: "/nav/abusech.ico"
-
-  - name: "TSRC"
-    desc: "SRC"
-    url: "https://security.tencent.com/"
-    img: "/nav/security.tencent.ico"
 
   - name: "漏洞盒子"
     desc: "SRC"
@@ -100,16 +80,6 @@
     desc: ""
     url: "https://cpclanding.jianguoyun.com/share/06/index"
     img: "/nav/jianguoyun.ico"
-  
-  - name: "Overleaf"
-    desc: "在线LaTeX编辑器"
-    url: "https://www.overleaf.com/"
-    img: "/nav/overleaf.ico"
-
-  - name: "AI云平台"
-    desc: "深圳大学AI云算力控制台"
-    url: "https://console.aicloud.szu.edu.cn/"
-    img: "/nav/szu.ico"
 
   - name: "word锁定域or解锁域"
     desc: ""
@@ -133,26 +103,6 @@
 
 
 工作:
-  - name: "ByteDance"
-    desc: "字节跳动校园招聘官方入口"
-    url: "https://jobs.bytedance.com/campus/"
-    img: "/nav/bytedance.ico"
-
-  - name: "Tencent"
-    desc: "腾讯校园招聘官方主页"
-    url: "https://join.qq.com/index.html"
-    img: "/nav/tencent.svg"
-
-  - name: "ZTE"
-    desc: "中兴通讯校园招聘网"
-    url: "https://job.zte.com.cn/cn/campus-recruitment/Recruitment_positions/freshstudent.html/"
-    img: "/nav/zte.ico"
-
-  - name: "Huawei"
-    desc: "华为校园招聘官方入口"
-    url: "https://career.huawei.com/reccampportal/portal5/campus-recruitment.html"
-    img: "/nav/huawei.ico"
-
   - name: "牛客网"
     desc: "IT求职神器与专业刷题交流平台"
     url: "https://www.nowcoder.com/"
@@ -178,30 +128,10 @@
     url: "https://leetcode.cn/problemset/"
     img: "/nav/leetcode.ico"
 
-  - name: "WonderCV"
-    desc: "超级简历"
-    url: "https://www.wondercv.com/"
-    img: "/nav/wondercv.ico"
-
   - name: "简历汪"
     desc: "简历汪"
     url: "https://www.lgdsunday.club/"
     img: "/nav/lgdsunday.ico"
-
-  - name: "NISP"
-    desc: "国家信息安全水平考试官方网站"
-    url: "https://www.nisp.org.cn/"
-    img: "/nav/nisp.ico"
-
-  - name: "Internship"
-    desc: "实习相关经验分享与面经 (CSDN)"
-    url: "https://blog.csdn.net/xx16755498986/article/details/154981623"
-    img: "/nav/csdn.ico"
-
-  - name: "网安学习笔记（飞书）"
-    desc: "闲鱼买的"
-    url: "https://lcnqqzanlrmw.feishu.cn/wiki/CizHwKdj1iy0IOk6ftFcrYE7nDe"
-    img: "/nav/feishu.png"
 
 Function:
   - name: "装机教程"
@@ -244,11 +174,6 @@ Function:
     url: "https://fontawesome.com/search"
     img: "/nav/fontawesome.ico"
 
-  - name: "Bitwarden"
-    desc: "安全开源的跨平台密码管理器"
-    url: "https://bitwarden.com/browser-start/"
-    img: "/nav/bitwarden.ico"
-  
   - name: "Zlibrary"
     desc: "免费电子书下载平台"
     url: "https://z-library.sk/"
@@ -346,12 +271,6 @@ Life:
     url: "https://folajj.github.io/#/"
     img: "/nav/folajj.ico"
 
-  - name: "吴飞飞"
-    desc: ""
-    url: "https://feei.cn/"
-    img: "/nav/feei.ico"
-
-
   - name: "深圳大学"
     desc: ""
     url: "https://www1.szu.edu.cn/"
@@ -378,20 +297,10 @@ Life:
     img: "/nav/freebuf.ico"
 
 AI:
-  - name: "HelpAIO"
-    desc: "中转站测评"
-    url: "https://www.helpaio.com/"
-    img: "/nav/helpaio.ico"
-  
   - name: "米醋API"
     desc: "中转站"
     url: "https://www.micuapi.ai/"
     img: "/nav/micuapi.ico"
-
-  - name: "AnyRouter"
-    desc: "公益中转站"
-    url: "https://anyrouter.top/console"
-    img: "/nav/anyrouter.ico"
 
   - name: "CC Switch"
     desc: "API切换软件"
@@ -413,16 +322,6 @@ AI:
     url: "https://chat.openai.com"
     img: "/nav/chatgpt.ico"
 
-  - name: "ChatGPT Plus 代充bewild"
-    desc: ""
-    url: "https://bewild.ai"
-    img: "/nav/chatgpt.ico"
-
-  - name: "ChatGPT Plus 代充"
-    desc: ""
-    url: "https://ai.muooy.com/"
-    img: "/nav/chatgpt.ico"
-  
   - name: "Grok"
     desc: ""
     url: "https://grok.com/"
@@ -446,11 +345,6 @@ AI:
   - name: "DeepSeek状态页"
     desc: ""
     url: "https://status.deepseek.com/"
-    img: "/nav/deepseek.ico"
-  
-  - name: "DeepSeek-harness"
-    desc: ""
-    url: "https://github.com/deepseek-ai/deepseek-harness"
     img: "/nav/deepseek.ico"
 
   - name: "DeepSeek-market"
@@ -498,21 +392,6 @@ AI:
     url: "https://www.modelscope.cn/home"
     img: "/nav/modelscope.ico"
 
-  - name: "DataLearner Leaderboards"
-    desc: "大模型测评"
-    url: "https://www.datalearner.com/leaderboards"
-    img: "/nav/datalearner.ico"
-
-  - name: "SecBench"
-    desc: "安全大模型测评"
-    url: "https://secbench.org/board"
-    img: "/nav/secbench.ico"
-
-  - name: "Kaggle"
-    desc: "数据科学与机器学习竞赛平台"
-    url: "https://www.kaggle.com/"
-    img: "/nav/kaggle.ico"
-
   - name: "深大算力调度平台"
     desc: ""
     url: "https://console.aicloud.szu.edu.cn/console/"
@@ -522,16 +401,6 @@ AI:
     desc: "我喜欢用这个"
     url: "https://www.autodl.com/home"
     img: "/nav/autodl.ico"
-
-  - name: "Gamma"
-    desc: "ppt生成"
-    url: "https://gamma-ai-ppt.com/"
-    img: "/nav/gamma.ico"
-
-  - name: "Skills.Rest"
-    desc: "小心skills prompt注入攻击"
-    url: "https://skills.rest/"
-    img: "/nav/skillsrest.png"
 
 机场:
   - name: "ikuuu"
